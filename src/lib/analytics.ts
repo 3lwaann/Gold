@@ -192,3 +192,57 @@ export function frequencyForSpan(start: string, end: string): Frequency {
   if (days <= 365 * 12) return "weekly";
   return "monthly";
 }
+
+/** Shift an ISO date by whole months, clamping the day to the target month's length. */
+export function shiftMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const ty = Math.floor(total / 12);
+  const tm = total - ty * 12;
+  const last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ty, tm, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+export interface PeriodReturn {
+  key: string;
+  label: string;
+  /** Date of the close used as the starting point. */
+  from: string | null;
+  then: number | null;
+  pct: number | null;
+}
+
+/**
+ * Returns over standard look-back periods, measured on one daily close series so the
+ * start and end prices always come from the same source. Starting points are as-of:
+ * the last close on or before the target date, within `maxGapDays`.
+ */
+export function periodReturns(series: Observation[], maxGapDays = 7): PeriodReturn[] {
+  if (series.length < 2) return [];
+  const last = series[series.length - 1];
+  const day = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+  const targets: [string, string, string][] = [
+    ["1W", "1 week", day(last.date, -7)],
+    ["1M", "1 month", shiftMonths(last.date, -1)],
+    ["3M", "3 months", shiftMonths(last.date, -3)],
+    ["6M", "6 months", shiftMonths(last.date, -6)],
+    ["YTD", "Year to date", `${Number(last.date.slice(0, 4)) - 1}-12-31`],
+    ["1Y", "1 year", shiftMonths(last.date, -12)],
+  ];
+  return targets.map(([key, label, target]) => {
+    let lo = 0;
+    let hi = series.length - 1;
+    let found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (series[mid].date <= target) {
+        found = mid;
+        lo = mid + 1;
+      } else hi = mid - 1;
+    }
+    const p = found >= 0 ? series[found] : null;
+    const gap = p ? (Date.parse(target) - Date.parse(p.date)) / 86_400_000 : Infinity;
+    if (!p || gap > maxGapDays || p.value <= 0) return { key, label, from: null, then: null, pct: null };
+    return { key, label, from: p.date, then: p.value, pct: ((last.value - p.value) / p.value) * 100 };
+  });
+}

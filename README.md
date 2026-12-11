@@ -2,8 +2,9 @@
 
 A live dashboard for gold investors, students and researchers. One page shows:
 
-- **Live gold price** in USD or BHD, per troy ounce or per gram, with 24h change, high, low and bid/ask.
-- **Melt value by karat** (24K, 22K, 21K, 18K) and a private **holdings tracker** saved in your browser.
+- **Today's date and time**, and the **gold price** in USD or BHD, per troy ounce or per gram, with the daily change and prices for 24K, 22K, 21K and 18K.
+- **My gold**: add each purchase (date, weight, karat, price paid). See what gold cost that day, what it is worth now, your profit or loss per item and in total, and your break-even price. Saved only in your browser, with export and import of a JSON backup.
+- **Gold performance** over 1 week, 1 month, 3 months, 6 months, year to date and 1 year.
 - **Macro indicators** from FRED: 10-year Treasury yield, 10-year real yield, Fed funds rate, CPI inflation and a dollar index.
 - **Today's gold story**: a short summary written from the numbers on the page.
 - **News** headlines on gold, central banks, the Fed, the dollar and the Gulf.

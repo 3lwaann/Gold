@@ -146,9 +146,10 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
   const goldKey = effectiveMode === "normalized" ? "goldIdx" : "gold";
   const compKey = effectiveMode === "normalized" ? "compIdx" : "comp";
 
+  const notDemo = (n: string | undefined) => (n && !n.startsWith("Demo Mode") ? n : undefined);
   const notices = [
-    c.gold.data?.notice,
-    c.comp.data?.notice,
+    notDemo(c.gold.data?.notice),
+    notDemo(c.comp.data?.notice),
     model && !model.canNormalize && c.mode === "normalized"
       ? `Base = 100 is undefined because ${compShort} is zero or negative in this window, so dual axes are shown instead.`
       : undefined,
@@ -157,7 +158,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
   const uniqueNotices = [...new Set(notices)].filter((n, _, all) => !all.some((o) => o !== n && o.includes(n)));
 
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="chart-title">
+    <section className="card flex h-full flex-col p-5 sm:p-6" aria-labelledby="chart-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="chart-title" className="text-base font-semibold text-ink">
@@ -227,8 +228,8 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
         )}
       </div>
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0">
+      <div className="mt-4 grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="flex min-w-0 flex-col">
           <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs" aria-label="Legend">
             <span className="flex items-center gap-1.5 text-ink">
               <svg width="18" height="6" aria-hidden="true">
@@ -245,7 +246,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
               {c.comp.data && <StatusBadge status={c.comp.data.status} title={`${c.comp.data.provider}`} />}
             </span>
           </div>
-          <div className={`relative h-[340px] transition-opacity sm:h-[380px] ${c.loading ? "opacity-50" : ""}`}>
+          <div className={`relative h-[340px] transition-opacity sm:h-[380px] xl:h-auto xl:min-h-[380px] xl:flex-1 ${c.loading ? "opacity-50" : ""}`}>
             {anyDemo && (
               <span className="pointer-events-none absolute top-2 left-14 z-10 rounded bg-[#f5f3ff] px-2 py-0.5 text-[11px] font-semibold text-[#6d28d9]">
                 Simulated sample data

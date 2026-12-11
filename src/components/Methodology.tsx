@@ -46,13 +46,18 @@ export default function Methodology({ status }: { status: StatusReport | null })
   );
 
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="method-title" id="methodology">
-      <h2 id="method-title" className="text-base font-semibold text-ink">
-        Methodology
-      </h2>
-      <p className="mt-1 text-sm text-muted">How every number on this page is sourced and computed.</p>
+    <details className="card group" id="methodology">
+      <summary className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <span>
+          <span className="block text-base font-semibold text-ink">Methodology</span>
+          <span className="block text-xs text-muted">Sources, status labels, keys, caching and how each number is computed.</span>
+        </span>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
 
-      <div className="mt-5 grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 border-t border-hairline px-5 py-5 sm:px-6 md:grid-cols-2 2xl:grid-cols-3">
         <Block title="Status badges">
           <ul className="space-y-1.5">
             <li className="flex items-start gap-2">
@@ -73,10 +78,10 @@ export default function Methodology({ status }: { status: StatusReport | null })
         <Block title="API keys on this server">
           <table className="w-full text-sm">
             <tbody>
-              {keyRow("GOLD_API_KEY", "API Ninjas gold spot and history")}
+              {keyRow("GOLD_API_KEY", "API Ninjas gold price")}
               {keyRow("FRED_API_KEY", "FRED macro series")}
               {keyRow("GOLDAPI_IO_KEY", "GoldAPI.io backup spot")}
-              {keyRow("MARKET_DATA_API_KEY", "Twelve Data: ICE DXY, long gold history")}
+              {keyRow("MARKET_DATA_API_KEY", "Twelve Data: gold quote and history, ICE DXY")}
             </tbody>
           </table>
           <p className="text-xs text-muted">Keys stay on the server. The browser only sees whether each one is set.</p>
@@ -91,6 +96,7 @@ export default function Methodology({ status }: { status: StatusReport | null })
           </p>
           <p>Every spot response carries all four combinations (USD or BHD, per ounce or per gram), so switching never triggers a new price call.</p>
           <p>Karat values use purity = karat / 24. Retail prices add making charges and premiums.</p>
+          <p>My gold: value today = pure grams × today&apos;s 24K price. Cost is the price you entered, converted at the current rate, or the gold market value on the purchase date if you left it empty. Break-even = total cost / pure grams. Purchases stay in this browser only.</p>
         </Block>
 
         <Block title="FRED data hygiene">
@@ -148,6 +154,6 @@ export default function Methodology({ status }: { status: StatusReport | null })
           <p>Headlines come from public Google News RSS search feeds for gold, central banks, the Fed, the dollar and the Gulf. Set <Code>NEWS_RSS_FEEDS</Code> to use your own feeds. Only http and https links are shown.</p>
         </Block>
       </div>
-    </section>
+    </details>
   );
 }

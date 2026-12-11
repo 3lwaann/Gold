@@ -113,3 +113,33 @@ describe("alignment and resampling", () => {
     expect(ys[0]).toBeCloseTo(0.1, 12);
   });
 });
+
+describe("period returns", () => {
+  it("clamps month shifts to the month length", async () => {
+    const { shiftMonths } = await import("@/lib/analytics");
+    expect(shiftMonths("2026-03-31", -1)).toBe("2026-02-28");
+    expect(shiftMonths("2026-01-15", -12)).toBe("2025-01-15");
+    expect(shiftMonths("2026-12-11", -6)).toBe("2026-06-11");
+  });
+
+  it("measures returns from the last close on or before each start date", async () => {
+    const { periodReturns } = await import("@/lib/analytics");
+    const series = [
+      { date: "2025-12-11", value: 80 },
+      { date: "2025-12-31", value: 90 },
+      { date: "2026-11-10", value: 95 },
+      { date: "2026-12-04", value: 98 },
+      { date: "2026-12-11", value: 100 },
+    ];
+    const r = Object.fromEntries(periodReturns(series).map((p) => [p.key, p]));
+    expect(r["1W"].from).toBe("2026-12-04");
+    expect(r["1W"].pct).toBeCloseTo((100 / 98 - 1) * 100, 9);
+    expect(r.YTD.from).toBe("2025-12-31");
+    expect(r.YTD.pct).toBeCloseTo((100 / 90 - 1) * 100, 9);
+    expect(r["1Y"].pct).toBeCloseTo(25, 9);
+    // No close within a week of 11 Jun or 11 Sep, so those periods stay empty.
+    expect(r["6M"].pct).toBeNull();
+    expect(r["3M"].pct).toBeNull();
+    expect(r["1M"].from).toBe("2026-11-10");
+  });
+});

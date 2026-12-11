@@ -36,15 +36,13 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
   const demo = a && (a.goldStatus === "demo" || a.compStatus === "demo");
 
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby="notes-title">
+    <section className="card flex h-full flex-col p-5 sm:p-6" aria-labelledby="notes-title">
       <h2 id="notes-title" className="text-base font-semibold text-ink">
         Research notes
       </h2>
-      <div className="mt-2 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-sm font-medium text-[#92400e]">
-        Correlation does not imply causation; not financial or investment advice.
-      </div>
+      <p className="mt-0.5 text-xs font-medium text-[#92400e]">Correlation does not imply causation; not financial or investment advice.</p>
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid flex-1 gap-6 lg:grid-cols-2 xl:grid-cols-1">
         <div>
           <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">What the current chart shows</h3>
           {!a ? (
@@ -91,7 +89,7 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
             id="my-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            rows={9}
+            rows={5}
             placeholder="Write down what you notice, questions to check, or sources to read. Saved only in this browser."
             className="mt-2 w-full flex-1 resize-y rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-[#94a3b8] focus:border-primary focus:bg-white focus:outline-none"
           />

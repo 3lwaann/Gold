@@ -32,7 +32,7 @@ export default function NewsPanel({ news, error }: { news: NewsEnvelope | null; 
             aria-selected={t === topic}
             onClick={() => setTopic(t)}
             className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-              t === topic ? "border-primary bg-primary text-white" : "border-hairline bg-white text-muted hover:text-ink"
+              t === topic ? "border-ink bg-ink text-white" : "border-hairline bg-white text-muted hover:text-ink"
             }`}
           >
             {t}
@@ -48,7 +48,7 @@ export default function NewsPanel({ news, error }: { news: NewsEnvelope | null; 
       )}
       {error && !news && <p className="mt-4 text-sm text-down">Could not load news: {error}</p>}
       {news?.notice && <p className="mt-3 text-xs text-[#92400e]">{news.notice}</p>}
-      <ul className="mt-3 max-h-[440px] divide-y divide-hairline overflow-y-auto pr-1">
+      <ul className="mt-3 max-h-[520px] divide-y divide-hairline overflow-y-auto pr-1">
         {items.map((n) => (
           <li key={n.link} className="py-2.5">
             <a

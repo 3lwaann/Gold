@@ -1,21 +1,22 @@
 # Handoff: Gold Research Observatory
 
-Paste this file (or its contents) into a new Claude Code session that has the `3lwaann/Gold` repo selected. Upload `gold-research-observatory.zip` in the same message.
+Paste this file (or its contents) into a new Claude Code session that has the `3lwaann/Gold` repo selected.
 
 ## What to do (instructions for Claude)
 
-1. The GitHub repo `3lwaann/Gold` is empty. The full project is in the uploaded zip.
-2. Unzip it. The files are inside a folder named `gold-research-observatory/`. Move everything from that folder to the repo root (including `.env.example` and `.gitignore`). Do not add `node_modules`, `.next` or any `.env.local`.
-3. Run `npm install`, then `npm test`, `npm run lint` and `npm run build`. All should pass (34 tests).
-4. Commit with the message "Add Gold Research Observatory dashboard" and push to the branch this session gives you. The owner also wants it on `main`, so ask before pushing there.
-5. Do not change the code unless asked. If something fails, report it.
+1. The full project is on the `main` branch of `3lwaann/Gold`. It is deployed on Vercel from `main`.
+2. Run `npm install`, then `npm test`, `npm run lint` and `npm run build`. All should pass.
+3. Before changing code, read `AGENTS.md`: this Next.js version differs from older ones.
+4. Ask the owner before pushing to `main`.
 
 ## What the project is
 
 A Next.js 16 (App Router, TypeScript, Tailwind 4, Recharts) dashboard for a gold investor in Bahrain. One page shows:
 
-- Live gold price in USD or BHD, per troy ounce or per gram (1 oz = 31.1034768 g).
-- Melt value by karat (24K, 22K, 21K, 18K) and a holdings tracker saved in the browser.
+- Today's date and time in the top bar. The page uses the full screen width.
+- Gold price in USD or BHD, per troy ounce or per gram (1 oz = 31.1034768 g), with prices for 24K, 22K, 21K and 18K.
+- "My gold": purchases saved in the browser (`gro.portfolio.v1` in localStorage). Shows the market price on the purchase date, value today, profit or loss, premium paid over gold value and break-even price. Math is in `src/lib/portfolio.ts`. Demo prices are never used to value purchases.
+- Gold performance table (1W to 1Y) from one daily close series.
 - Macro tiles from FRED: DGS10, DFII10, DFF or FEDFUNDS, CPI YoY (computed from CPIAUCSL), and a dollar index (ICE DXY via Twelve Data, else FRED DTWEXBGS).
 - "Today's gold story": rule-based summary from the numbers. No AI.
 - News from Google News RSS (no key).
@@ -28,7 +29,7 @@ Every panel shows a status badge: Live, Delayed, Stale or Demo Mode. Without API
 
 - `src/app/api/*`: server routes (gold spot and history, fx, macro, macro summary, news, status). All return `{ status, provider, seriesId, updatedAt, observations, notice, meta }`.
 - `src/lib/server/providers/*`: API clients (API Ninjas, GoldAPI.io, Twelve Data, FRED, Frankfurter, RSS).
-- `src/lib/server/services/*`: fallback chains. Gold spot: API Ninjas, then GoldAPI.io, then last daily close, then demo. FX: Frankfurter, then the CBB peg 0.376 BHD/USD.
+- `src/lib/server/services/*`: fallback chains. Gold spot: API Ninjas spot (paid), Twelve Data quote, API Ninjas free futures price, GoldAPI.io, last daily close, then demo. Gold history: API Ninjas (paid), Twelve Data XAU/USD, FRED, then demo. FX: Frankfurter, then the CBB peg 0.376 BHD/USD.
 - `src/lib/server/cache.ts`: in-memory cache with TTLs, merged requests, failure cooldown and stale fallback. `respond.ts` adds a 120 requests/min per-visitor limit.
 - `src/lib/analytics.ts`, `src/lib/story.ts`: math and the story generator.
 - `src/components/*`: UI. `src/__tests__/*`: tests.

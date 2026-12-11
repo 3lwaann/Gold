@@ -18,26 +18,21 @@ function Tile({ item }: { item: MacroSummaryItem }) {
   const c = item.change ?? 0;
   const value = item.latest ? (item.kind === "rate" ? `${num(item.latest.value)}%` : num(item.latest.value, 2)) : "n/a";
   return (
-    <div className="card flex min-w-0 flex-col p-4">
-      <h3 className="truncate text-xs font-medium text-muted" title={item.label}>
-        {item.shortLabel}
-      </h3>
-      <p className="num mt-1.5 text-2xl font-semibold tracking-tight text-ink">{value}</p>
-      <p className="num mt-0.5 text-xs whitespace-nowrap text-ink">
-        <span aria-hidden="true" className="text-muted">
-          {c > 0 ? "▲ " : c < 0 ? "▼ " : ""}
-        </span>
-        {changeText(item)}
-      </p>
-      {item.latest && <p className="num text-[11px] text-muted">{shortDate(item.latest.date)}</p>}
-      <div className="mt-2.5">
-        <Sparkline data={item.spark} color="#1d4ed8" width={160} height={30} fluid />
+    <div className="card flex min-w-0 flex-col p-4" title={`${item.label}. Source: ${item.provider} (${item.seriesId})`}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="truncate text-xs font-medium text-muted">{item.shortLabel}</h3>
+        <StatusBadge status={item.status} title={item.notice ?? `${item.provider} · ${item.seriesId}`} />
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
-        <StatusBadge status={item.status} title={item.notice ?? item.provider} />
-        <span className="min-w-0 truncate text-[11px] text-muted" title={`${item.provider} · ${item.seriesId}`}>
-          {item.seriesId}
+      <p className="num mt-1 text-2xl font-semibold tracking-tight text-ink">{value}</p>
+      <p className="num text-xs whitespace-nowrap text-muted">
+        <span className="text-ink">
+          <span aria-hidden="true">{c > 0 ? "▲ " : c < 0 ? "▼ " : ""}</span>
+          {changeText(item)}
         </span>
+        {item.latest ? ` · ${shortDate(item.latest.date)}` : ""}
+      </p>
+      <div className="mt-auto pt-3">
+        <Sparkline data={item.spark} color="#1d4ed8" width={160} height={28} fluid />
       </div>
     </div>
   );
@@ -45,17 +40,14 @@ function Tile({ item }: { item: MacroSummaryItem }) {
 
 function FxTile({ fx }: { fx: FxInfo | null }) {
   return (
-    <div className="card flex min-w-0 flex-col p-4">
-      <h3 className="text-xs font-medium text-muted">USD / BHD</h3>
-      <p className="num mt-1.5 text-2xl font-semibold tracking-tight text-ink">{fx ? fx.rate.toFixed(4) : "n/a"}</p>
-      <p className="mt-0.5 text-xs text-ink">BHD per 1 USD</p>
-      <p className="mt-2.5 text-[11px] leading-relaxed text-muted">Pegged at 0.376. Live rates sit very close to it.</p>
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2.5">
-        {fx && (fx.source === "peg" ? <PegBadge short title={`CBB Peg (0.376 BHD/USD). ${fx.notice ?? ""}`} /> : <StatusBadge status={fx.status} title={fx.provider} />)}
-        <span className="min-w-0 truncate text-[11px] text-muted" title={fx ? `${fx.provider} · ${fx.asOf}` : undefined}>
-          {fx?.source === "live" ? fx.asOf : ""}
-        </span>
+    <div className="card flex min-w-0 flex-col p-4" title={fx?.notice ?? fx?.provider}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-medium text-muted">USD / BHD</h3>
+        {fx && (fx.source === "peg" ? <PegBadge short title={`CBB Peg (0.376 BHD/USD). ${fx.notice ?? ""}`} /> : <StatusBadge status={fx.status} title={`${fx.provider} · ${fx.asOf}`} />)}
       </div>
+      <p className="num mt-1 text-2xl font-semibold tracking-tight text-ink">{fx ? fx.rate.toFixed(4) : "n/a"}</p>
+      <p className="text-xs text-muted">BHD per 1 USD{fx?.source === "live" ? ` · ${shortDate(fx.asOf)}` : ""}</p>
+      <p className="mt-auto pt-3 text-[11px] leading-snug text-muted">Pegged at 0.376 by the Central Bank of Bahrain.</p>
     </div>
   );
 }
@@ -83,9 +75,9 @@ export default function MacroStrip({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="macro-title" className="text-base font-semibold text-ink">
-            Macro indicators
+            What moves gold
           </h2>
-          <p className="text-xs text-muted">Rates in percent. Daily changes in basis points (1 bp = 0.01 pt).</p>
+          <p className="text-xs text-muted">U.S. rates, inflation and the dollar. Rate changes in basis points (1 bp = 0.01%).</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented<"DFF" | "FEDFUNDS">
@@ -105,20 +97,20 @@ export default function MacroStrip({
               onChange={(e) => setShowReal(e.target.checked)}
               className="size-4 accent-[#1e3a8a]"
             />
-            Real yield (DFII10)
+            Show real yield
           </label>
         </div>
       </div>
       {!summary && !error && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-busy="true">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="card h-40 animate-pulse" />
+            <div key={i} className="card h-36 animate-pulse" />
           ))}
         </div>
       )}
       {error && !summary && <p className="text-sm text-down">Could not load macro data: {error}</p>}
       {summary && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${tiles.length >= 5 ? "xl:grid-cols-6" : "xl:grid-cols-5"}`}>
           {tiles.map((t) => (
             <Tile key={t.id} item={t} />
           ))}
