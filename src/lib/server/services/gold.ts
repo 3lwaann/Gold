@@ -14,10 +14,10 @@ import { cached } from "../cache";
 import { DEMO_NOTICE, demoSeries } from "../demo";
 import { env } from "../env";
 import { UpstreamError } from "../http";
-import { fetchApiNinjasHistory, fetchApiNinjasSpot } from "../providers/apiNinjas";
+import { fetchApiNinjasGoldPrice, fetchApiNinjasHistory, fetchApiNinjasSpot } from "../providers/apiNinjas";
 import { fetchFredSeries } from "../providers/fred";
 import { fetchGoldApiIo } from "../providers/goldApiIo";
-import { fetchTwelveDataDaily } from "../providers/twelveData";
+import { fetchTwelveDataDaily, fetchTwelveDataQuote } from "../providers/twelveData";
 import { fxAsOf, getFxLatest, getFxSeries } from "./fx";
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -196,6 +196,40 @@ async function pickSpot(attempts: string[]): Promise<SpotPick> {
     try {
       const r = await cached("gold:spot:ninjas", fetchApiNinjasSpot, { ttlSeconds: TTL.goldSpot });
       return fromQuote(r, "API Ninjas (goldspot)");
+    } catch (e) {
+      attempts.push(errMsg(e));
+    }
+  }
+  if (env.MARKET_DATA_API_KEY) {
+    try {
+      const r = await cached("gold:spot:twelvedata", () => fetchTwelveDataQuote("XAU/USD"), {
+        ttlSeconds: TTL.twelveDataQuote,
+      });
+      return fromQuote(r, "Twelve Data (XAU/USD quote)");
+    } catch (e) {
+      attempts.push(errMsg(e));
+    }
+  }
+  if (env.GOLD_API_KEY) {
+    try {
+      const r = await cached("gold:spot:ninjas-futures", fetchApiNinjasGoldPrice, { ttlSeconds: TTL.goldSpot });
+      const pick = fromQuote(r, "API Ninjas (goldprice, COMEX futures)");
+      // The free endpoint has no daily change: compare with the latest earlier daily close if we have one.
+      if (pick.quote.change24h === null) {
+        const hist = await loadGoldDaily();
+        if (hist.status !== "demo") {
+          const day = pick.quote.time.slice(0, 10);
+          const prev = [...hist.observations].reverse().find((o) => o.date < day);
+          if (prev) {
+            const ch = pick.quote.priceUsdOz - prev.value;
+            pick.quote = { ...pick.quote, prevClose: prev.value, change24h: ch, change24hPct: (ch / prev.value) * 100 };
+          }
+        }
+      }
+      pick.notice = [pick.notice, "Free API Ninjas plan: this is the front-month gold futures price, which runs slightly above spot."]
+        .filter(Boolean)
+        .join(" ");
+      return pick;
     } catch (e) {
       attempts.push(errMsg(e));
     }

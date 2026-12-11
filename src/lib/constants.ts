@@ -16,6 +16,8 @@ export type Unit = "troy_ounce" | "gram";
 export const TTL = {
   goldSpot: 60,
   goldApiIo: Number(process.env.GOLDAPI_IO_TTL_SECONDS) || 8 * 60 * 60,
+  /** Twelve Data free plan allows 800 calls a day; 5 min keeps the quote near 300 a day. */
+  twelveDataQuote: 5 * 60,
   goldHistory: 60 * 60,
   fx: 60 * 60,
   fredDaily: 60 * 60,

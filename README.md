@@ -38,10 +38,10 @@ Open http://localhost:3000. Without keys the app runs in Demo Mode with clearly 
 
 | Key | What it unlocks | Where to get it | Cost |
 | --- | --- | --- | --- |
-| `GOLD_API_KEY` | Gold spot price (API Ninjas) | Sign up at [api-ninjas.com](https://api-ninjas.com), then copy the key from your profile page. | Free tier. Free quotes may lag about 15 min. Historical bars may need a paid plan. |
+| `GOLD_API_KEY` | Gold price (API Ninjas) | Sign up at [api-ninjas.com](https://api-ninjas.com), then copy the key from your profile page. | Free tier gives the gold futures price (`/v1/goldprice`). Spot (`/v1/goldspot`) and history are premium. |
 | `FRED_API_KEY` | Yields, Fed funds, CPI, broad dollar index | Create a free account at [fredaccount.stlouisfed.org](https://fredaccount.stlouisfed.org), then request a key at [API Keys](https://fredaccount.stlouisfed.org/apikeys). | Free |
 | `GOLDAPI_IO_KEY` (optional) | Backup spot quote | Sign up at [goldapi.io](https://www.goldapi.io) and copy the token from the dashboard. | Small free tier, so quotes are cached for 8 h by default. |
-| `MARKET_DATA_API_KEY` (optional) | Long daily gold history (XAU/USD) and ICE DXY, via Twelve Data | Sign up at [twelvedata.com](https://twelvedata.com) and copy the key from the dashboard. | Free Basic plan. DXY may need a paid plan; the app then falls back to FRED. |
+| `MARKET_DATA_API_KEY` (recommended) | Live XAU/USD spot quote, long daily gold history, and ICE DXY, via Twelve Data | Sign up at [twelvedata.com](https://twelvedata.com) and copy the key from the dashboard. | Free Basic plan. DXY may need a paid plan; the app then falls back to FRED. |
 
 USD/BHD rates come from [Frankfurter](https://frankfurter.dev) and need no key. News comes from public Google News RSS feeds and needs no key.
 
@@ -51,7 +51,7 @@ Restart `npm run dev` after changing `.env.local`. Keys stay on the server. The 
 
 | Data | First choice | Fallbacks |
 | --- | --- | --- |
-| Gold spot | API Ninjas `GET /v1/goldspot` | GoldAPI.io `GET /api/XAU/USD`, then the latest daily close, then Demo Mode |
+| Gold spot | API Ninjas `GET /v1/goldspot` (premium) | Twelve Data `GET /quote?symbol=XAU/USD` (free), API Ninjas `GET /v1/goldprice` (free, gold futures), GoldAPI.io, the latest daily close, then Demo Mode |
 | Gold history | API Ninjas `GET /v1/goldpricehistorical?period=1d` | Twelve Data `XAU/USD` daily, then FRED `GOLDAMGBD228NLBM`, then Demo Mode |
 | USD/BHD | Frankfurter v2 `GET /v2/rate/USD/BHD` | Frankfurter v1, then the CBB peg of 0.376, labelled `CBB Peg (0.376 BHD/USD)` |
 | 10Y yield, real yield, Fed funds | FRED `DGS10`, `DFII10`, `DFF`, `FEDFUNDS` | Last good data (`Stale`), then Demo Mode |

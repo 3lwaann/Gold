@@ -42,7 +42,13 @@ export async function fetchText(url: string, opts: FetchOptions): Promise<string
     throw new UpstreamError(`${opts.label}: rate limited (429)`, 429, Number.isFinite(ra) && ra > 0 ? ra : 15 * 60);
   }
   if (!res.ok) {
-    throw new UpstreamError(`${opts.label}: HTTP ${res.status}${summarize(body)}`, res.status);
+    // Bad key or plan limits do not fix themselves; wait 6 h before asking again.
+    const planError = res.status >= 400 && res.status <= 403;
+    throw new UpstreamError(
+      `${opts.label}: HTTP ${res.status}${summarize(body)}`,
+      res.status,
+      planError ? 6 * 60 * 60 : undefined,
+    );
   }
   return body;
 }

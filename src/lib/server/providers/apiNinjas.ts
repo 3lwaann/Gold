@@ -1,6 +1,7 @@
 // API Ninjas Gold Price API (GOLD_API_KEY).
 //   Spot:       GET https://api.api-ninjas.com/v1/goldspot
-//   Historical: GET https://api.api-ninjas.com/v1/goldpricehistorical  (may need a premium plan)
+//   Historical: GET https://api.api-ninjas.com/v1/goldpricehistorical  (premium plan)
+//   Free:       GET https://api.api-ninjas.com/v1/goldprice  (COMEX gold futures price, { price, updated })
 
 import type { GoldQuote, Observation } from "../../types";
 import { env } from "../env";
@@ -48,6 +49,17 @@ export async function fetchApiNinjasSpot(): Promise<GoldQuote> {
   const params = new URLSearchParams({ currency: "USD", unit: "troy_ounce" });
   const json = await fetchJson(`${BASE}/goldspot?${params}`, {
     label: "API Ninjas goldspot",
+    headers: { "X-Api-Key": key },
+  });
+  return parseApiNinjasSpot(json);
+}
+
+/** Free-tier fallback: front-month gold futures price. Close to spot, but not the same thing. */
+export async function fetchApiNinjasGoldPrice(): Promise<GoldQuote> {
+  const key = env.GOLD_API_KEY;
+  if (!key) throw new UpstreamError("GOLD_API_KEY is not set");
+  const json = await fetchJson(`${BASE}/goldprice`, {
+    label: "API Ninjas goldprice",
     headers: { "X-Api-Key": key },
   });
   return parseApiNinjasSpot(json);

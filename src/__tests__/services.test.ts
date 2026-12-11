@@ -164,3 +164,38 @@ describe("macro", () => {
     expect(s.provider).toBe("Twelve Data");
   });
 });
+
+describe("free-plan gold price", () => {
+  it("skips premium-only goldspot and uses the Twelve Data quote", async () => {
+    process.env.GOLD_API_KEY = "a";
+    process.env.MARKET_DATA_API_KEY = "td";
+    const now = Math.floor(Date.now() / 1000);
+    mockFetch((url) => {
+      if (url.pathname === "/v1/goldspot")
+        return { status: 400, body: { error: "This endpoint is only available for premium subscribers." } };
+      if (url.hostname === "api.twelvedata.com" && url.pathname === "/quote")
+        return { body: { symbol: "XAU/USD", close: "4210.5", previous_close: "4180.5", change: "30", percent_change: "0.72", high: "4220", low: "4175", timestamp: now, is_market_open: true } };
+      return undefined;
+    });
+    const env = await goldSpotEnvelope();
+    expect(env.provider).toMatch(/Twelve Data/);
+    expect(env.status).toBe("live");
+    expect(env.observations[0]).toMatchObject({ priceUsdOz: 4210.5, change24h: 30, high24h: 4220, marketStatus: "open" });
+  });
+
+  it("falls back to the free API Ninjas goldprice endpoint with only a gold key", async () => {
+    process.env.GOLD_API_KEY = "a";
+    const now = Math.floor(Date.now() / 1000);
+    mockFetch((url) => {
+      if (url.pathname === "/v1/goldspot" || url.pathname === "/v1/goldpricehistorical")
+        return { status: 400, body: { error: "premium only" } };
+      if (url.pathname === "/v1/goldprice") return { body: { price: 4225.1, updated: now } };
+      return undefined;
+    });
+    const env = await goldSpotEnvelope();
+    expect(env.status).toBe("live");
+    expect(env.provider).toMatch(/goldprice/);
+    expect(env.observations[0].priceUsdOz).toBe(4225.1);
+    expect(env.notice).toMatch(/futures/);
+  });
+});

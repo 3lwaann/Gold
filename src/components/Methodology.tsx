@@ -140,7 +140,7 @@ export default function Methodology({ status }: { status: StatusReport | null })
 
         <Block title="Known limits">
           <p>FRED removed the LBMA gold fixing series from its database. The app still tries the series set in <Code>FRED_GOLD_SERIES_ID</Code> as a last resort, and moves on if it is gone.</p>
-          <p>API Ninjas historical bars may need a paid plan. Without it, long gold history comes from Twelve Data if <Code>MARKET_DATA_API_KEY</Code> is set, otherwise Demo Mode.</p>
+          <p>API Ninjas spot and historical bars need a paid plan. On the free plan the app uses the Twelve Data XAU/USD quote, or API Ninjas&apos; free gold futures price. Long gold history comes from Twelve Data if <Code>MARKET_DATA_API_KEY</Code> is set, otherwise Demo Mode.</p>
           <p>Free-tier gold quotes can lag by about 15 minutes. The badge switches to Delayed when the quote is over 5 minutes old.</p>
         </Block>
 

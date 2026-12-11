@@ -3,9 +3,9 @@
 // outputsize=5000 returns the latest 5000 daily bars (about 19 years for XAU/USD).
 // Used for long gold history and for ICE DXY when the plan includes it.
 
-import type { Observation } from "../../types";
+import type { GoldQuote, Observation } from "../../types";
 import { env } from "../env";
-import { fetchJson, num, UpstreamError } from "../http";
+import { fetchJson, num, unixToIso, UpstreamError } from "../http";
 
 interface TdResponse {
   status?: string;
@@ -45,4 +45,46 @@ export async function fetchTwelveDataDaily(symbol: string): Promise<Observation[
   const obs = parseTwelveData(json, label);
   if (obs.length < 2) throw new UpstreamError(`${label}: only ${obs.length} points returned`);
   return obs;
+}
+
+/**
+ * Latest quote: GET https://api.twelvedata.com/quote?symbol=XAU/USD
+ * Fields used: close (latest price), previous_close, change, percent_change, high, low,
+ * timestamp or last_quote_at (Unix seconds), is_market_open.
+ */
+export function parseTwelveDataQuote(json: Record<string, unknown>, nowMs = Date.now()): GoldQuote {
+  if (!json || json.status === "error") {
+    throw new UpstreamError(`Twelve Data quote: ${typeof json?.message === "string" ? json.message : "unexpected response"}`);
+  }
+  const price = num(json.close);
+  if (price === null || price <= 0) throw new UpstreamError("Twelve Data quote: no valid price");
+  const prev = num(json.previous_close);
+  let change = num(json.change);
+  let pct = num(json.percent_change);
+  if (change === null && prev) change = price - prev;
+  if (pct === null && change !== null && prev) pct = (change / prev) * 100;
+  const ts = num(json.last_quote_at) ?? num(json.timestamp);
+  const open = json.is_market_open;
+  return {
+    time: ts ? unixToIso(ts) : new Date(nowMs).toISOString(),
+    priceUsdOz: price,
+    change24h: change,
+    change24hPct: pct,
+    high24h: num(json.high),
+    low24h: num(json.low),
+    prevClose: prev,
+    bid: null,
+    ask: null,
+    marketStatus: open === true ? "open" : open === false ? "closed" : "unknown",
+  };
+}
+
+export async function fetchTwelveDataQuote(symbol = "XAU/USD"): Promise<GoldQuote> {
+  const key = env.MARKET_DATA_API_KEY;
+  if (!key) throw new UpstreamError("MARKET_DATA_API_KEY is not set");
+  const params = new URLSearchParams({ symbol, apikey: key });
+  const json = await fetchJson<Record<string, unknown>>(`https://api.twelvedata.com/quote?${params}`, {
+    label: `Twelve Data quote ${symbol}`,
+  });
+  return parseTwelveDataQuote(json);
 }
