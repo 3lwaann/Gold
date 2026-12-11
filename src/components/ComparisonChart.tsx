@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { describeStrength } from "@/lib/analytics";
+import { tickDate, timeTicks } from "@/lib/chartTime";
 import { MACRO_SERIES, type Currency, type Unit } from "@/lib/constants";
 import { changeText, money, num, pct, shortDate, signed, unitLabel } from "@/lib/format";
 import { changeUnitFor, COMPARE_OPTIONS, WINDOWS, type ChartMode, type ChartRow, type Comparison, type WindowKey } from "@/hooks/useComparison";
@@ -19,38 +20,6 @@ import StatusBadge from "./StatusBadge";
 
 const GOLD = "#b45309";
 const COMP = "#1d4ed8";
-
-function tickDate(t: number, spanDays: number) {
-  const d = new Date(t);
-  if (spanDays > 3 * 365) return d.toLocaleDateString("en-US", { year: "numeric", timeZone: "UTC" });
-  if (spanDays > 120) return d.toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-}
-
-/** Evenly spaced calendar ticks: years for long spans, months for medium ones. */
-function timeTicks(min: number, max: number): number[] | undefined {
-  const spanDays = (max - min) / 86_400_000;
-  if (spanDays <= 120) return undefined;
-  const ticks: number[] = [];
-  const start = new Date(min);
-  if (spanDays > 3 * 365) {
-    const years = spanDays / 365;
-    const step = years > 40 ? 10 : years > 20 ? 5 : years > 10 ? 2 : 1;
-    let y = Math.ceil(start.getUTCFullYear() / step) * step;
-    for (; ; y += step) {
-      const t = Date.UTC(y, 0, 1);
-      if (t > max) break;
-      if (t >= min) ticks.push(t);
-    }
-  } else {
-    const months = spanDays / 30.4;
-    const step = months > 24 ? 6 : months > 10 ? 3 : 1;
-    const d = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
-    while (d.getUTCMonth() % step !== 0) d.setUTCMonth(d.getUTCMonth() + 1);
-    for (; d.getTime() <= max; d.setUTCMonth(d.getUTCMonth() + step)) ticks.push(d.getTime());
-  }
-  return ticks.length >= 2 ? ticks : undefined;
-}
 
 function compFmt(v: number, kind: "rate" | "index") {
   return kind === "rate" ? `${num(v)}%` : num(v, 2);
@@ -161,10 +130,10 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
     <section className="card flex h-full flex-col p-5 sm:p-6" aria-labelledby="chart-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="chart-title" className="text-base font-semibold text-ink">
+          <h2 id="chart-title" className="text-[17px] font-semibold tracking-tight text-ink">
             Gold vs {compShort}
           </h2>
-          <p className="text-xs text-muted">
+          <p className="text-sm text-muted">
             {c.compLabel}. Sampling: {c.freq}
             {def.frequency === "monthly" ? " (gold uses month-end closes for the monthly series)" : ""}.
           </p>
@@ -246,7 +215,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
               {c.comp.data && <StatusBadge status={c.comp.data.status} title={`${c.comp.data.provider}`} />}
             </span>
           </div>
-          <div className={`relative h-[340px] transition-opacity sm:h-[380px] xl:h-auto xl:min-h-[380px] xl:flex-1 ${c.loading ? "opacity-50" : ""}`}>
+          <div className={`relative h-[340px] transition-opacity sm:h-[380px] lg:h-[440px] ${c.loading ? "opacity-50" : ""}`}>
             {anyDemo && (
               <span className="pointer-events-none absolute top-2 left-14 z-10 rounded bg-[#f5f3ff] px-2 py-0.5 text-[11px] font-semibold text-[#6d28d9]">
                 Simulated sample data

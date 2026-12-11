@@ -12,8 +12,8 @@ function ttl(s: number | undefined) {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      <div className="mt-1.5 space-y-1.5 text-sm leading-relaxed text-[#334155]">{children}</div>
+      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
+      <div className="mt-2 space-y-2 text-[15px] leading-relaxed text-soft">{children}</div>
     </div>
   );
 }
@@ -31,7 +31,7 @@ export default function Methodology({ status }: { status: StatusReport | null })
         <Code>{name}</Code>
       </td>
       <td className="py-1.5 pr-3 text-muted">{use}</td>
-      <td className="py-1.5 text-right">
+      <td className="py-1.5 text-right whitespace-nowrap">
         {keys ? (
           keys[name] ? (
             <span className="text-xs font-medium text-up">Set</span>
@@ -46,18 +46,15 @@ export default function Methodology({ status }: { status: StatusReport | null })
   );
 
   return (
-    <details className="card group" id="methodology">
-      <summary className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
-        <span>
-          <span className="block text-base font-semibold text-ink">Methodology</span>
-          <span className="block text-xs text-muted">Sources, status labels, keys, caching and how each number is computed.</span>
-        </span>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180">
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </summary>
+    <section className="card" aria-labelledby="method-title">
+      <div className="px-6 pt-6">
+        <h2 id="method-title" className="text-[17px] font-semibold tracking-tight text-ink">
+          How the numbers are made
+        </h2>
+        <p className="text-sm text-muted">Sources, status labels, keys, caching and the math behind each figure.</p>
+      </div>
 
-      <div className="grid gap-6 border-t border-hairline px-5 py-5 sm:px-6 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid gap-8 px-6 py-6 md:grid-cols-2 2xl:grid-cols-3">
         <Block title="Status badges">
           <ul className="space-y-1.5">
             <li className="flex items-start gap-2">
@@ -154,6 +151,6 @@ export default function Methodology({ status }: { status: StatusReport | null })
           <p>Headlines come from public Google News RSS search feeds for gold, central banks, the Fed, the dollar and the Gulf. Set <Code>NEWS_RSS_FEEDS</Code> to use your own feeds. Only http and https links are shown.</p>
         </Block>
       </div>
-    </details>
+    </section>
   );
 }

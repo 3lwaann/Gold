@@ -6,25 +6,22 @@ export default function DashboardSkeleton() {
   const block = "card animate-pulse";
   return (
     <>
-      <header className="z-30 border-b border-hairline bg-white/85 backdrop-blur-md md:sticky md:top-0">
-        <div className={`${WRAP} flex items-center gap-3 py-3`}>
+      <header className="z-30 border-b border-hairline bg-white md:sticky md:top-0">
+        <div className={`${WRAP} flex items-center gap-3 pt-4 pb-3`}>
           <Logo />
           <div>
-            <h1 className="text-[15px] font-semibold tracking-tight text-ink">Gold Research Observatory</h1>
-            <p className="text-xs text-muted">Loading...</p>
+            <h1 className="text-base font-semibold tracking-tight text-ink">Gold Research Observatory</h1>
+            <p className="text-sm text-muted">Loading...</p>
           </div>
         </div>
+        <div className={`${WRAP} h-[45px]`} />
       </header>
-      <main className={`${WRAP} space-y-5 py-5 sm:py-6`} aria-busy="true">
+      <main className={`${WRAP} py-6 sm:py-8`} aria-busy="true">
         <p className="sr-only">Loading live data...</p>
-        <div className="grid gap-5 xl:grid-cols-12">
-          <div className={`${block} h-[440px] xl:col-span-4`} />
-          <div className={`${block} h-[440px] xl:col-span-8`} />
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className={`${block} h-36`} />
-          ))}
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className={`${block} h-[460px] lg:col-span-3`} />
+          <div className={`${block} h-[280px]`} />
+          <div className={`${block} h-[280px] lg:col-span-2`} />
         </div>
       </main>
     </>

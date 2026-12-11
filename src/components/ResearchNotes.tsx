@@ -37,18 +37,18 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
 
   return (
     <section className="card flex h-full flex-col p-5 sm:p-6" aria-labelledby="notes-title">
-      <h2 id="notes-title" className="text-base font-semibold text-ink">
+      <h2 id="notes-title" className="text-[17px] font-semibold tracking-tight text-ink">
         Research notes
       </h2>
-      <p className="mt-0.5 text-xs font-medium text-[#92400e]">Correlation does not imply causation; not financial or investment advice.</p>
+      <p className="mt-1 text-sm font-medium text-[#92400e]">Correlation does not imply causation; not financial or investment advice.</p>
 
-      <div className="mt-4 grid flex-1 gap-6 lg:grid-cols-2 xl:grid-cols-1">
+      <div className="mt-5 grid flex-1 gap-8 lg:grid-cols-2">
         <div>
-          <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">What the current chart shows</h3>
+          <h3 className="text-sm font-semibold text-ink">What the current chart shows</h3>
           {!a ? (
             <p className="mt-2 text-sm text-muted">Waiting for chart data...</p>
           ) : (
-            <ul className="num mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#334155]">
+            <ul className="num mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-soft">
               <li>
                 Window: {shortDate(a.start)} to {shortDate(a.end)} ({a.windowLabel}), sampled {a.freq}.
               </li>
@@ -72,8 +72,8 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
           )}
           {a && (
             <>
-              <h3 className="mt-5 text-xs font-semibold tracking-wide text-muted uppercase">Context for {a.compareLabel}</h3>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#334155]">
+              <h3 className="mt-5 text-sm font-semibold text-ink">Context for {a.compareLabel}</h3>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-soft">
                 {CONTEXT[a.compareId].map((t) => (
                   <li key={t}>{t}</li>
                 ))}
@@ -82,14 +82,14 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
           )}
         </div>
         <div className="flex flex-col">
-          <label htmlFor="my-notes" className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <label htmlFor="my-notes" className="text-sm font-semibold text-ink">
             My notes
           </label>
           <textarea
             id="my-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            rows={5}
+            rows={10}
             placeholder="Write down what you notice, questions to check, or sources to read. Saved only in this browser."
             className="mt-2 w-full flex-1 resize-y rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-[#94a3b8] focus:border-primary focus:bg-white focus:outline-none"
           />

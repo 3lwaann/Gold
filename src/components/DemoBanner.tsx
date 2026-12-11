@@ -11,8 +11,31 @@ function keysFor(feed: string): KeyName[] {
 
 const Code = ({ children }: { children: string }) => <code className="rounded bg-white/80 px-1 text-[12px]">{children}</code>;
 
-export default function DemoBanner({ demoFeeds, keys }: { demoFeeds: string[]; keys: StatusReport["keys"] | null }) {
+export default function DemoBanner({
+  demoFeeds,
+  keys,
+  compact = false,
+}: {
+  demoFeeds: string[];
+  keys: StatusReport["keys"] | null;
+  compact?: boolean;
+}) {
   if (!demoFeeds.length) return null;
+
+  if (compact) {
+    const parts = [
+      ...demoFeeds.filter((f) => f.startsWith("Gold")).map((f) => f.toLowerCase()),
+      ...(demoFeeds.some((f) => !f.startsWith("Gold")) ? ["U.S. indicators"] : []),
+    ];
+    return (
+      <p role="status" className="rounded-xl border border-[#ddd6fe] bg-[#faf8ff] px-4 py-2.5 text-[15px] text-[#4c1d95]">
+        Sample data, not market prices, is shown for: {parts.join(", ")}.{" "}
+        <a href="#about" className="font-medium underline underline-offset-2">
+          How to fix
+        </a>
+      </p>
+    );
+  }
 
   const groups = new Map<string, { feeds: string[]; names: KeyName[] }>();
   for (const f of demoFeeds) {
@@ -24,12 +47,12 @@ export default function DemoBanner({ demoFeeds, keys }: { demoFeeds: string[]; k
   }
 
   return (
-    <div role="status" className="rounded-xl border border-[#ddd6fe] bg-[#faf8ff] px-4 py-3 text-sm text-[#4c1d95]">
+    <div role="status" className="rounded-xl border border-[#ddd6fe] bg-[#faf8ff] px-5 py-4 text-[15px] text-[#4c1d95]">
       <p>
         <span className="font-semibold">Sample data is shown for: {demoFeeds.join(", ")}.</span>{" "}
         <span className="text-[#5b21b6]">These are not market prices.</span>
       </p>
-      <ul className="mt-1 space-y-0.5 text-[13px] text-[#5b21b6]">
+      <ul className="mt-2 space-y-1 text-[15px] text-[#5b21b6]">
         {[...groups.values()].map(({ feeds, names }) => {
           const set = keys ? names.filter((n) => keys[n]) : [];
           return (

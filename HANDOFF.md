@@ -13,7 +13,7 @@ Paste this file (or its contents) into a new Claude Code session that has the `3
 
 A Next.js 16 (App Router, TypeScript, Tailwind 4, Recharts) dashboard for a gold investor in Bahrain. One page shows:
 
-- Today's date and time in the top bar. The page uses the full screen width.
+- Five tabs (Overview, My gold, Markets, News, About the data), kept in the URL hash (`#my-gold`) by `src/hooks/useTab.ts`. Today's date and time sit in the top bar.
 - Gold price in USD or BHD, per troy ounce or per gram (1 oz = 31.1034768 g), with prices for 24K, 22K, 21K and 18K.
 - "My gold": purchases saved in the browser (`gro.portfolio.v1` in localStorage). Shows the market price on the purchase date, value today, profit or loss, premium paid over gold value and break-even price. Math is in `src/lib/portfolio.ts`. Demo prices are never used to value purchases.
 - Gold performance table (1W to 1Y) from one daily close series.
