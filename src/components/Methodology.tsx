@@ -93,7 +93,7 @@ export default function Methodology({ status }: { status: StatusReport | null })
           </p>
           <p>Every spot response carries all four combinations (USD or BHD, per ounce or per gram), so switching never triggers a new price call.</p>
           <p>Karat values use purity = karat / 24. Retail prices add making charges and premiums.</p>
-          <p>My gold: value today = pure grams × today&apos;s 24K price. Cost is the price you entered, converted at the current rate, or the gold market value on the purchase date if you left it empty. Break-even = total cost / pure grams. Purchases stay in this browser only.</p>
+          <p>My gold: value today = pure grams × today&apos;s 24K price. Cost is the price you entered, converted at the current rate, or the gold market value on the purchase date if you left it empty. VAT is kept apart: profit / loss and break-even are shown before VAT (total paid minus VAT), with the after-VAT figure beside them. &quot;Includes 10% VAT&quot; takes VAT out of the total as total × 10 / 110 (5% before 2022, Bahrain rates). Break-even = cost before VAT / pure grams. Purchases stay in this browser only.</p>
         </Block>
 
         <Block title="FRED data hygiene">

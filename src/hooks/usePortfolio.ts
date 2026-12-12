@@ -20,7 +20,8 @@ export function usePortfolio() {
 
   const add = useCallback((lot: Omit<Lot, "id">) => setRaw(sanitizeLots([...lots, { ...lot, id: newId() }])), [lots, setRaw]);
   const remove = useCallback((id: string) => setRaw(lots.filter((l) => l.id !== id)), [lots, setRaw]);
-  const restore = useCallback((lot: Lot) => setRaw(sanitizeLots([...lots.filter((l) => l.id !== lot.id), lot])), [lots, setRaw]);
+  /** Add back or update a purchase, keeping its id. */
+  const save = useCallback((lot: Lot) => setRaw(sanitizeLots([...lots.filter((l) => l.id !== lot.id), lot])), [lots, setRaw]);
   /** Merge imported purchases, skipping ids that already exist. */
   const merge = useCallback(
     (incoming: Lot[]) => {
@@ -33,7 +34,7 @@ export function usePortfolio() {
   );
 
   const earliest = lots.length ? lots[0].date : null;
-  return { lots, add, remove, restore, merge, earliest };
+  return { lots, add, remove, save, merge, earliest };
 }
 
 export type PortfolioStore = ReturnType<typeof usePortfolio>;

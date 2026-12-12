@@ -15,7 +15,7 @@ A Next.js 16 (App Router, TypeScript, Tailwind 4, Recharts) dashboard for a gold
 
 - Five tabs (Overview, My gold, Markets, News, About the data), kept in the URL hash (`#my-gold`) by `src/hooks/useTab.ts`. Today's date and time sit in the top bar.
 - Gold price in USD or BHD, per troy ounce or per gram (1 oz = 31.1034768 g), with prices for 24K, 22K, 21K and 18K.
-- "My gold": purchases saved in the browser (`gro.portfolio.v1` in localStorage). Shows the market price on the purchase date, value today, profit or loss, premium paid over gold value and break-even price. Math is in `src/lib/portfolio.ts`. Demo prices are never used to value purchases.
+- "My gold": purchases saved in the browser (`gro.portfolio.v1` in localStorage). Shows the market price on the purchase date, value today, profit or loss, premium paid over gold value and break-even price. Each lot can hold `vat` (VAT included in the price paid). Profit / loss is shown before VAT, with the after-VAT figure beside it; Bahrain rates (10% from 2022, 5% 2019 to 2021) fill the "Includes X% VAT" option. Math is in `src/lib/portfolio.ts`. Demo prices are never used to value purchases.
 - Gold performance table (1W to 1Y) from one daily close series.
 - Macro tiles from FRED: DGS10, DFII10, DFF or FEDFUNDS, CPI YoY (computed from CPIAUCSL), and a dollar index (ICE DXY via Twelve Data, else FRED DTWEXBGS).
 - "Today's gold story": rule-based summary from the numbers. No AI.

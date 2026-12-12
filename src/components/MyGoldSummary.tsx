@@ -18,6 +18,7 @@ export default function MyGoldSummary({
   const perUnit = unit === "gram" ? 1 : GRAMS_PER_TROY_OUNCE;
   const s = summary;
   const hasPnl = s.valueNow !== null && s.count > s.missingCost;
+  const hasVat = s.vat > 0;
   const tone = !hasPnl || Math.abs(s.pnl) < 1e-9 ? "text-ink" : s.pnl > 0 ? "text-up" : "text-down";
 
   return (
@@ -50,15 +51,21 @@ export default function MyGoldSummary({
           <p className="text-[32px] leading-tight font-semibold tracking-tight text-ink">{money(s.valueNow, currency)}</p>
           {spotMissing && <p className="text-sm text-[#6d28d9]">Waiting for a real gold price.</p>}
           <dl className="num mt-4 divide-y divide-hairline border-t border-hairline text-[15px]">
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-soft">Profit / loss</dt>
-              <dd className={`font-semibold ${tone}`}>
+            <div className="flex items-start justify-between gap-3 py-2.5">
+              <dt className="text-soft">Profit / loss{hasVat ? " before VAT" : ""}</dt>
+              <dd className={`text-right font-semibold ${tone}`}>
                 {hasPnl ? `${signedMoney(s.pnl, currency)} (${pct(s.pnlPct, 1)})` : "n/a"}
+                {hasPnl && hasVat && (
+                  <span className="block text-sm font-normal text-muted">After VAT {signedMoney(s.pnlAfterVat, currency)}</span>
+                )}
               </dd>
             </div>
-            <div className="flex items-center justify-between py-2.5">
+            <div className="flex items-start justify-between gap-3 py-2.5">
               <dt className="text-soft">You paid</dt>
-              <dd className="font-medium text-ink">{money(s.cost, currency)}</dd>
+              <dd className="text-right font-medium text-ink">
+                {money(s.paid, currency)}
+                {hasVat && <span className="block text-sm font-normal text-muted">incl. {money(s.vat, currency)} VAT</span>}
+              </dd>
             </div>
             <div className="flex items-center justify-between py-2.5">
               <dt className="text-soft">Gold you own</dt>
