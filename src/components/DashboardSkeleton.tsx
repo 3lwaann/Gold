@@ -6,7 +6,7 @@ export default function DashboardSkeleton() {
   const block = "card animate-pulse";
   return (
     <>
-      <header className="z-30 border-b border-hairline bg-white md:sticky md:top-0">
+      <header className="z-30 border-b border-hairline bg-surface md:sticky md:top-0">
         <div className={`${WRAP} flex items-center gap-3 pt-4 pb-3`}>
           <Logo />
           <div>

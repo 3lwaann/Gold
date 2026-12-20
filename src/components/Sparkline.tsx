@@ -3,7 +3,7 @@ import type { Observation } from "@/lib/types";
 /** Tiny inline trend line. Decorative: the value it summarizes is always shown as text nearby. */
 export default function Sparkline({
   data,
-  color = "#64748b",
+  color = "var(--muted)",
   width = 120,
   height = 32,
   fluid = false,

@@ -32,7 +32,7 @@ function Tile({ item }: { item: MacroSummaryItem }) {
         {item.latest ? ` · ${shortDate(item.latest.date)}` : ""}
       </p>
       <div className="mt-auto pt-3">
-        <Sparkline data={item.spark} color="#1d4ed8" width={160} height={28} fluid />
+        <Sparkline data={item.spark} color="var(--series-compare)" width={160} height={28} fluid />
       </div>
     </div>
   );
@@ -95,7 +95,7 @@ export default function MacroStrip({
               type="checkbox"
               checked={showReal}
               onChange={(e) => setShowReal(e.target.checked)}
-              className="size-4 accent-[#1e3a8a]"
+              className="size-4 accent-[var(--primary)]"
             />
             Show real yield
           </label>

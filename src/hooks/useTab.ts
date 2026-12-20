@@ -3,14 +3,15 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 export const TABS: readonly { id: string; label: string; short?: string }[] = [
-  { id: "overview", label: "Overview" },
+  { id: "overview", label: "Today" },
   { id: "my-gold", label: "My gold" },
   { id: "markets", label: "Markets" },
+  { id: "tools", label: "Tools" },
   { id: "news", label: "News" },
   { id: "about", label: "About the data", short: "About" },
 ];
 
-export type TabId = "overview" | "my-gold" | "markets" | "news" | "about";
+export type TabId = "overview" | "my-gold" | "markets" | "tools" | "news" | "about";
 
 function subscribe(cb: () => void) {
   window.addEventListener("hashchange", cb);

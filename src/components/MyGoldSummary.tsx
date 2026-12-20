@@ -40,7 +40,7 @@ export default function MyGoldSummary({
             Add the gold you bought, with the date and price. You will see what it is worth today and your profit or loss.
           </p>
           <div className="mt-auto pt-5">
-            <a href="#my-gold" className="inline-block rounded-lg bg-primary px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#1e40af]">
+            <a href="#my-gold" className="inline-block rounded-lg bg-primary px-4 py-2.5 text-[15px] font-medium text-on-primary hover:opacity-90">
               Add a purchase
             </a>
           </div>
@@ -48,8 +48,8 @@ export default function MyGoldSummary({
       ) : (
         <>
           <p className="mt-4 text-sm text-muted">Worth today</p>
-          <p className="text-[32px] leading-tight font-semibold tracking-tight text-ink">{money(s.valueNow, currency)}</p>
-          {spotMissing && <p className="text-sm text-[#6d28d9]">Waiting for a real gold price.</p>}
+          <p className="money display text-[40px] leading-tight text-ink">{money(s.valueNow, currency)}</p>
+          {spotMissing && <p className="text-sm text-demo">Waiting for a real gold price.</p>}
           <dl className="num mt-4 divide-y divide-hairline border-t border-hairline text-[15px]">
             <div className="flex items-start justify-between gap-3 py-2.5">
               <dt className="text-soft">Profit / loss{hasVat ? " before VAT" : ""}</dt>

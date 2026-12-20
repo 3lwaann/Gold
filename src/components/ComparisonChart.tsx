@@ -18,8 +18,8 @@ import { changeUnitFor, COMPARE_OPTIONS, WINDOWS, type ChartMode, type ChartRow,
 import Segmented from "./Segmented";
 import StatusBadge from "./StatusBadge";
 
-const GOLD = "#b45309";
-const COMP = "#1d4ed8";
+const GOLD = "var(--series-gold)";
+const COMP = "var(--series-compare)";
 
 function compFmt(v: number, kind: "rate" | "index") {
   return kind === "rate" ? `${num(v)}%` : num(v, 2);
@@ -46,7 +46,7 @@ function ChartTooltip({ active, payload, mode, currency, compShort, kind }: TipP
     </svg>
   );
   return (
-    <div className="rounded-lg border border-hairline bg-white/95 px-3 py-2 text-xs shadow-[0_4px_16px_rgba(15,23,42,0.08)] backdrop-blur">
+    <div className="rounded-lg border border-hairline bg-surface/95 px-3 py-2 text-xs shadow-[0_4px_16px_rgba(15,23,42,0.08)] backdrop-blur">
       <p className="mb-1.5 font-medium text-muted">{shortDate(r.date)}</p>
       {g && (
         <p className="flex items-center gap-2">
@@ -90,7 +90,7 @@ function EndLabel({ x: xr, y: yr, index, last, text, color, dy = 0 }: LabelPos &
   return (
     <g>
       <circle cx={x} cy={y} r={4} fill={color} stroke="#fff" strokeWidth={2} />
-      <text x={x + 8} y={y + 4 + dy} fontSize={11} fontWeight={600} fill="#0f172a">
+      <text x={x + 8} y={y + 4 + dy} fontSize={11} fontWeight={600} fill="var(--ink)">
         {text}
       </text>
     </g>
@@ -146,7 +146,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
             id="compare-select"
             value={c.compareId}
             onChange={(e) => c.setCompareId(e.target.value as typeof c.compareId)}
-            className="rounded-lg border border-hairline bg-white px-2.5 py-1.5 text-[13px] font-medium text-ink focus:border-primary focus:outline-none"
+            className="rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[13px] font-medium text-ink focus:border-primary focus:outline-none"
           >
             {COMPARE_OPTIONS.map((id) => (
               <option key={id} value={id}>
@@ -217,7 +217,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
           </div>
           <div className={`relative h-[340px] transition-opacity sm:h-[380px] lg:h-[440px] ${c.loading ? "opacity-50" : ""}`}>
             {anyDemo && (
-              <span className="pointer-events-none absolute top-2 left-14 z-10 rounded bg-[#f5f3ff] px-2 py-0.5 text-[11px] font-semibold text-[#6d28d9]">
+              <span className="pointer-events-none absolute top-2 left-14 z-10 rounded bg-[var(--demo-bg)] px-2 py-0.5 text-[11px] font-semibold text-demo">
                 Simulated sample data
               </span>
             )}
@@ -229,16 +229,16 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
             {model && (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data} margin={{ top: 8, right: dual ? 8 : 92, bottom: 0, left: 0 }}>
-                  <CartesianGrid vertical={false} stroke="#eef2f7" />
+                  <CartesianGrid vertical={false} stroke="var(--grid)" />
                   <XAxis
                     dataKey="t"
                     type="number"
                     scale="time"
                     domain={["dataMin", "dataMax"]}
                     tickFormatter={(t: number) => tickDate(t, spanDays)}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: "var(--muted)" }}
                     tickLine={false}
-                    axisLine={{ stroke: "#cbd5e1" }}
+                    axisLine={{ stroke: "var(--hairline)" }}
                     ticks={ticks}
                     minTickGap={ticks ? 8 : 48}
                     className="num"
@@ -247,7 +247,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
                     <YAxis
                       yAxisId="left"
                       domain={["auto", "auto"]}
-                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tick={{ fontSize: 11, fill: "var(--muted)" }}
                       tickLine={false}
                       axisLine={false}
                       width={48}
@@ -280,10 +280,10 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
                     </>
                   )}
                   {effectiveMode === "normalized" && (
-                    <ReferenceLine yAxisId="left" y={100} stroke="#94a3b8" strokeDasharray="3 3" />
+                    <ReferenceLine yAxisId="left" y={100} stroke="var(--muted)" strokeDasharray="3 3" />
                   )}
                   <Tooltip
-                    cursor={{ stroke: "#94a3b8", strokeWidth: 1 }}
+                    cursor={{ stroke: "var(--muted)", strokeWidth: 1 }}
                     content={<ChartTooltip mode={effectiveMode} currency={currency} compShort={compShort} kind={def.kind} />}
                     isAnimationActive={false}
                   />
@@ -325,7 +325,7 @@ export default function ComparisonChart({ c, currency, unit }: { c: Comparison; 
             )}
           </div>
           {uniqueNotices.length > 0 && (
-            <ul className="mt-3 space-y-1 text-xs text-[#92400e]">
+            <ul className="mt-3 space-y-1 text-xs text-warn">
               {uniqueNotices.map((n) => (
                 <li key={n}>{n}</li>
               ))}
@@ -396,7 +396,7 @@ function DataTable({ c, currency }: { c: Comparison; currency: Currency }) {
       <summary className="px-4 py-2.5 text-xs font-medium text-primary">Show data table (aligned dates used for r)</summary>
       <div className="max-h-72 overflow-auto border-t border-hairline">
         <table className="num w-full text-xs">
-          <thead className="sticky top-0 bg-white text-left text-muted">
+          <thead className="sticky top-0 bg-surface text-left text-muted">
             <tr>
               <th className="px-4 py-2 font-medium">Date</th>
               <th className="px-4 py-2 text-right font-medium">Gold ({currency})</th>

@@ -22,6 +22,7 @@ import NewsPanel from "./NewsPanel";
 import Performance from "./Performance";
 import Portfolio from "./Portfolio";
 import PriceHero from "./PriceHero";
+import Tools from "./Tools";
 import ResearchNotes from "./ResearchNotes";
 import StoryPanel from "./StoryPanel";
 import TopBar from "./TopBar";
@@ -45,7 +46,7 @@ function daysBefore(iso: string, n: number) {
 function PageTitle({ title, text }: { title: string; text: string }) {
   return (
     <div>
-      <h2 className="text-2xl font-semibold tracking-tight text-ink">{title}</h2>
+      <h2 className="display text-3xl text-ink sm:text-4xl">{title}</h2>
       <p className="mt-1 text-[15px] text-soft">{text}</p>
     </div>
   );
@@ -57,6 +58,8 @@ export default function Dashboard() {
   const tab = useTab();
   const [currency, setCurrency] = useLocalStorage<Currency>("gro.currency", "USD");
   const [unit, setUnit] = useLocalStorage<Unit>("gro.unit", "troy_ounce");
+  const [theme, setTheme] = useLocalStorage<"light" | "dark">("gro.theme", "light");
+  const [hidden, setHidden] = useLocalStorage<boolean>("gro.private", false);
   const [today] = useState(() => isoDay(new Date()));
 
   const spot = useJson<SpotEnvelope>("/api/gold/spot", 60_000);
@@ -75,6 +78,11 @@ export default function Dashboard() {
   );
   const dailyObs = daily.data?.observations ?? null;
   const historyDemo = daily.data?.status === "demo";
+
+  const setDark = (d: boolean) => {
+    setTheme(d ? "dark" : "light");
+    document.documentElement.dataset.theme = d ? "dark" : "light";
+  };
 
   const comparison = useComparison(currency, unit);
 
@@ -142,8 +150,12 @@ export default function Dashboard() {
         unit={unit}
         onCurrency={setCurrency}
         onUnit={setUnit}
+        dark={theme === "dark"}
+        hidden={hidden}
+        onDark={setDark}
+        onHidden={setHidden}
       />
-      <main className={`${WRAP} py-6 sm:py-8`}>
+      <main className={`${WRAP} py-6 sm:py-8 ${hidden ? "private" : ""}`}>
         {tab !== "about" && (
           <div className="mb-6">
             <DemoBanner demoFeeds={demoFeeds} keys={status.data?.keys ?? null} compact />
@@ -198,6 +210,10 @@ export default function Dashboard() {
             <ComparisonChart c={comparison} currency={currency} unit={unit} />
             <ResearchNotes analysis={comparison.analysis} />
           </div>
+        )}
+
+        {tab === "tools" && (
+          <Tools perUnitPrice={price?.price ?? null} unitName={unit === "gram" ? "gram" : "oz"} currency={currency} demo={spotDemo || !price} fineGrams={values.summary.fineGrams} />
         )}
 
         {tab === "news" && <NewsPanel news={news.data} error={news.error} />}

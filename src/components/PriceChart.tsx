@@ -9,7 +9,7 @@ import type { Observation } from "@/lib/types";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import Segmented from "./Segmented";
 
-const GOLD = "#b45309";
+const GOLD = "var(--series-gold)";
 type Range = "1M" | "3M" | "6M" | "1Y" | "5Y";
 const MONTHS: Record<Range, number> = { "1M": 1, "3M": 3, "6M": 6, "1Y": 12, "5Y": 60 };
 const RANGE_LABEL: Record<Range, string> = { "1M": "1 month", "3M": "3 months", "6M": "6 months", "1Y": "1 year", "5Y": "5 years" };
@@ -24,7 +24,7 @@ function Tip({ active, payload, currency }: { active?: boolean; payload?: { payl
   if (!active || !payload?.length) return null;
   const r = payload[0].payload;
   return (
-    <div className="rounded-lg border border-hairline bg-white px-3 py-2 shadow-[0_4px_16px_rgba(15,23,42,0.08)]">
+    <div className="rounded-lg border border-hairline bg-surface px-3 py-2 shadow-[0_4px_16px_rgba(15,23,42,0.08)]">
       <p className="num text-[15px] font-semibold text-ink">{money(r.v, currency)}</p>
       <p className="text-xs text-muted">{shortDate(r.date)}</p>
     </div>
@@ -82,7 +82,7 @@ export default function PriceChart({
                   {pct(change, 1)}
                 </span>{" "}
                 over {coversRange ? RANGE_LABEL[range] : `since ${shortDate(first.date)}`}
-                {isDemo && <span className="ml-2 font-medium text-[#6d28d9]">Sample data</span>}
+                {isDemo && <span className="ml-2 font-medium text-demo">Sample data</span>}
               </>
             )}
           </p>
@@ -105,7 +105,7 @@ export default function PriceChart({
                   <stop offset="100%" stopColor={GOLD} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#eef2f7" />
+              <CartesianGrid vertical={false} stroke="var(--grid)" />
               <XAxis
                 dataKey="t"
                 type="number"
@@ -114,7 +114,7 @@ export default function PriceChart({
                 ticks={ticks}
                 minTickGap={ticks ? 8 : 56}
                 tickFormatter={(t: number) => tickDate(t, spanDays)}
-                tick={{ fontSize: 12, fill: "#64748b" }}
+                tick={{ fontSize: 12, fill: "var(--muted)" }}
                 tickLine={false}
                 axisLine={false}
                 className="num"
@@ -123,13 +123,13 @@ export default function PriceChart({
                 orientation="right"
                 domain={["auto", "auto"]}
                 tickFormatter={(v: number) => money(v, currency, digits)}
-                tick={{ fontSize: 12, fill: "#64748b" }}
+                tick={{ fontSize: 12, fill: "var(--muted)" }}
                 tickLine={false}
                 axisLine={false}
                 width={currency === "BHD" ? 76 : 64}
                 className="num"
               />
-              <Tooltip cursor={{ stroke: "#94a3b8", strokeWidth: 1 }} content={<Tip currency={currency} />} isAnimationActive={false} />
+              <Tooltip cursor={{ stroke: "var(--muted)", strokeWidth: 1 }} content={<Tip currency={currency} />} isAnimationActive={false} />
               <Area
                 type="monotone"
                 dataKey="v"

@@ -20,7 +20,7 @@ export default function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-[#eef2f7] p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-tint p-0.5">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -33,7 +33,7 @@ export default function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             className={`rounded-md font-medium whitespace-nowrap transition-colors ${
               size === "sm" ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-[13px]"
-            } ${active ? "bg-white text-ink shadow-[0_1px_2px_rgba(15,23,42,0.08)]" : "text-muted hover:text-ink"}`}
+            } ${active ? "bg-surface text-ink shadow-[0_1px_2px_rgba(15,23,42,0.08)]" : "text-muted hover:text-ink"}`}
           >
             {o.label}
           </button>

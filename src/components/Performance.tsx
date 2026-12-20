@@ -37,7 +37,7 @@ export default function Performance({
       {!history ? (
         <div className="mt-4 space-y-2" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-7 animate-pulse rounded bg-[#eef2f7]" />
+            <div key={i} className="h-7 animate-pulse rounded bg-tint" />
           ))}
         </div>
       ) : (

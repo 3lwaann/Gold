@@ -40,7 +40,7 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
       <h2 id="notes-title" className="text-[17px] font-semibold tracking-tight text-ink">
         Research notes
       </h2>
-      <p className="mt-1 text-sm font-medium text-[#92400e]">Correlation does not imply causation; not financial or investment advice.</p>
+      <p className="mt-1 text-sm font-medium text-warn">Correlation does not imply causation; not financial or investment advice.</p>
 
       <div className="mt-5 grid flex-1 gap-8 lg:grid-cols-2">
         <div>
@@ -67,7 +67,7 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
                 </li>
               )}
               {a.n > 0 && a.n < 30 && <li>Small sample. Try a longer window before drawing conclusions.</li>}
-              {demo && <li className="text-[#6d28d9]">Simulated data is in use, so these numbers are placeholders.</li>}
+              {demo && <li className="text-demo">Simulated data is in use, so these numbers are placeholders.</li>}
             </ul>
           )}
           {a && (
@@ -91,7 +91,7 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
             onChange={(e) => setNotes(e.target.value)}
             rows={10}
             placeholder="Write down what you notice, questions to check, or sources to read. Saved only in this browser."
-            className="mt-2 w-full flex-1 resize-y rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-[#94a3b8] focus:border-primary focus:bg-white focus:outline-none"
+            className="mt-2 w-full flex-1 resize-y rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-primary focus:bg-surface focus:outline-none"
           />
         </div>
       </div>

@@ -19,7 +19,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const Code = ({ children }: { children: ReactNode }) => (
-  <code className="num rounded bg-[#f1f5f9] px-1 py-0.5 text-[12.5px] text-ink">{children}</code>
+  <code className="num rounded bg-tint px-1 py-0.5 text-[12.5px] text-ink">{children}</code>
 );
 
 export default function Methodology({ status }: { status: StatusReport | null }) {

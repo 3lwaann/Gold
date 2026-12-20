@@ -7,15 +7,15 @@ import { bahrainVatRate, sanitizeLots, vatIncluded, type Lot, type LotCalc, type
 import type { PortfolioStore } from "@/hooks/usePortfolio";
 
 const field =
-  "num w-full rounded-lg border border-[#cbd5e1] bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-[#94a3b8] focus:border-primary focus:outline-none disabled:bg-canvas disabled:text-muted";
+  "num w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-primary focus:outline-none disabled:bg-canvas disabled:text-muted";
 const selectCls =
-  "rounded-lg border border-[#cbd5e1] bg-white px-2.5 py-2.5 text-[15px] text-ink focus:border-primary focus:outline-none disabled:bg-canvas disabled:text-muted";
+  "rounded-lg border border-hairline bg-surface px-2.5 py-2.5 text-[15px] text-ink focus:border-primary focus:outline-none disabled:bg-canvas disabled:text-muted";
 const labelCls = "mb-1.5 block text-sm font-medium text-soft";
 
 // Breakdown colours: gold for the metal, blue for making charges, neutral grey for tax.
-const C_GOLD = "#b45309";
-const C_EXTRA = "#1d4ed8";
-const C_VAT = "#94a3b8";
+const C_GOLD = "var(--series-gold)";
+const C_EXTRA = "var(--series-compare)";
+const C_VAT = "var(--muted)";
 
 type VatMode = "none" | "rate" | "amount";
 
@@ -39,7 +39,7 @@ function Stat({ label, value, sub, sub2, tone = "text-ink" }: { label: string; v
   return (
     <div className="card min-w-0 p-4 sm:p-5">
       <p className="text-[15px] text-muted">{label}</p>
-      <p className={`mt-1 truncate text-2xl font-semibold tracking-tight sm:text-[28px] ${tone}`} title={value}>
+      <p className={`money display mt-1 truncate text-2xl sm:text-[30px] ${tone}`} title={value}>
         {value}
       </p>
       {sub && <p className="num mt-1 text-sm text-muted">{sub}</p>}
@@ -207,7 +207,7 @@ function PurchaseForm({
         </label>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#1e40af]">
+        <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-[15px] font-medium text-on-primary hover:opacity-90">
           {initial ? "Save changes" : "Add purchase"}
         </button>
         {onCancel && (
@@ -390,7 +390,7 @@ export default function Portfolio({
         type="button"
         onClick={() => startEdit(c.lot)}
         aria-label={`Edit the purchase from ${shortDate(c.lot.date)}`}
-        className={compact ? "text-sm font-medium text-primary" : "rounded-md px-2 py-1 text-sm text-primary hover:bg-[#eff6ff]"}
+        className={compact ? "text-sm font-medium text-primary" : "rounded-md px-2 py-1 text-sm text-primary hover:bg-tint"}
       >
         Edit
       </button>
@@ -398,7 +398,7 @@ export default function Portfolio({
         type="button"
         onClick={() => remove(c.lot)}
         aria-label={`Remove the purchase from ${shortDate(c.lot.date)}`}
-        className={compact ? "text-sm text-muted hover:text-down" : "rounded-md px-2 py-1 text-sm text-muted hover:bg-[#fef2f2] hover:text-down"}
+        className={compact ? "text-sm text-muted hover:text-down" : "rounded-md px-2 py-1 text-sm text-muted hover:bg-tint hover:text-down"}
       >
         Remove
       </button>
@@ -409,26 +409,26 @@ export default function Portfolio({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-ink">My gold</h2>
+          <h2 className="display text-3xl text-ink sm:text-4xl">My gold</h2>
           <p className="mt-1 text-[15px] text-soft">What you bought, what it is worth today, and your profit or loss.</p>
           <p className="text-sm text-muted">Saved only in this browser. Use Export to keep a backup.</p>
         </div>
         <div className="flex items-center gap-2">
           {lots.length > 0 && (
-            <button type="button" onClick={exportFile} className="rounded-lg border border-hairline bg-white px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas">
+            <button type="button" onClick={exportFile} className="rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas">
               Export
             </button>
           )}
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="rounded-lg border border-hairline bg-white px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas"
+            className="rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas"
           >
             Import
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importFile(e.target.files?.[0])} />
           {lots.length > 0 && !showForm && (
-            <button type="button" onClick={() => setFormOpen(true)} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[#1e40af]">
+            <button type="button" onClick={() => setFormOpen(true)} className="btn-gold px-4 py-2 text-sm">
               + Add purchase
             </button>
           )}
@@ -542,7 +542,7 @@ export default function Portfolio({
               </thead>
               <tbody>
                 {calcs.map((c) => (
-                  <tr key={c.lot.id} className="border-b border-hairline align-top last:border-b-0 hover:bg-[#fafbfc]">
+                  <tr key={c.lot.id} className="border-b border-hairline align-top last:border-b-0 hover:bg-tint/40">
                     <td className="py-3.5 pr-4 pl-6">
                       <span className="font-medium text-ink">{shortDate(c.lot.date)}</span>
                       <span className="block text-sm text-muted">{heldText(c.daysHeld)}</span>
@@ -581,7 +581,7 @@ export default function Portfolio({
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 pr-4 text-right font-medium text-ink">{money(c.valueNow, currency)}</td>
+                    <td className="money py-3.5 pr-4 text-right font-medium text-ink">{money(c.valueNow, currency)}</td>
                     <td className={`py-3.5 pr-4 text-right font-semibold ${plColor(c.pnl)}`}>
                       {c.pnl === null ? <span className="font-normal text-muted">n/a</span> : signedMoney(c.pnl, currency)}
                       {c.pnlPct !== null && <span className="block text-sm font-normal">{pct(c.pnlPct, 1)}</span>}
@@ -640,9 +640,9 @@ export default function Portfolio({
       {lots.length > 0 && <Breakdown s={s} currency={currency} />}
 
       <div className="space-y-1 text-sm text-muted">
-        {spotDemo && <p className="text-[#6d28d9]">The gold price is in Demo Mode, so today&apos;s values are not shown.</p>}
+        {spotDemo && <p className="text-demo">The gold price is in Demo Mode, so today&apos;s values are not shown.</p>}
         {lots.length > 0 && s.missingCost > 0 && (
-          <p className="text-[#92400e]">
+          <p className="text-warn">
             {s.missingCost === 1 ? "One purchase has" : `${s.missingCost} purchases have`} no price paid
             {historyDemo ? ", and real gold history is not available," : " and no market price for that date,"} so{" "}
             {s.missingCost === 1 ? "it is" : "they are"} left out of profit and loss. Add the price you paid to include{" "}

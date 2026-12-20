@@ -33,10 +33,10 @@ export default function PriceHero({
   const fx = meta?.fx;
 
   return (
-    <section className="card grid gap-8 p-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-10 lg:p-8" aria-labelledby="price-title">
+    <section className="card-pine rise grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(300px,400px)_minmax(0,1fr)] lg:gap-8" aria-labelledby="price-title">
       <div className="flex min-w-0 flex-col">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="price-title" className="text-[15px] font-semibold text-ink">
+          <h2 id="price-title" className="text-[15px] font-medium text-pine-muted">
             Gold price today
           </h2>
           {spot && <StatusBadge status={spot.status} title={spot.notice ?? spot.provider} />}
@@ -44,17 +44,17 @@ export default function PriceHero({
 
         {!spot || !p || !q ? (
           <div aria-busy="true">
-            <div className="mt-4 h-14 w-60 animate-pulse rounded-lg bg-[#eef2f7]" />
-            <div className="mt-3 h-5 w-40 animate-pulse rounded bg-[#eef2f7]" />
-            {error && <p className="mt-4 text-sm text-down">Could not load the gold price: {error}</p>}
+            <div className="mt-4 h-14 w-60 animate-pulse rounded-lg bg-white/10" />
+            <div className="mt-3 h-5 w-40 animate-pulse rounded bg-white/10" />
+            {error && <p className="mt-4 text-sm text-[#ff9a8a]">Could not load the gold price: {error}</p>}
           </div>
         ) : (
           <>
-            <p className="mt-3 text-[44px] leading-none font-semibold tracking-tight text-ink sm:text-[52px]" aria-live="polite">
+            <p className="display num mt-3 text-[56px] leading-none text-pine-ink sm:text-[72px]" aria-live="polite">
               {money(p.price, currency)}
             </p>
-            <p className="mt-2 text-[15px] text-muted">per {unitLabel(unit)} of 24K gold</p>
-            <p className={`num mt-3 text-[15px] font-medium ${change === null ? "text-muted" : change > 0 ? "text-up" : change < 0 ? "text-down" : "text-ink"}`}>
+            <p className="mt-2 text-[15px] text-pine-muted">per {unitLabel(unit)} of 24K gold</p>
+            <p className={`num mt-3 text-[15px] font-medium ${change === null ? "text-pine-muted" : change > 0 ? "text-[#6fd3a0]" : change < 0 ? "text-[#ff9a8a]" : "text-pine-ink"}`}>
               {change === null ? (
                 "Today's change is not available yet"
               ) : (
@@ -65,16 +65,16 @@ export default function PriceHero({
               )}
             </p>
 
-            <dl className="num mt-6 divide-y divide-hairline border-y border-hairline text-[15px]">
+            <dl className="num mt-6 divide-y divide-[var(--pine-line)] border-y border-[var(--pine-line)] text-[15px]">
               {KARATS.filter((k) => k !== 24).map((k) => (
                 <div key={k} className="flex items-center justify-between py-2.5">
-                  <dt className="text-soft">{k}K gold</dt>
-                  <dd className="font-medium text-ink">{money((p.price * k) / 24, currency)}</dd>
+                  <dt className="text-pine-muted">{k}K gold</dt>
+                  <dd className="font-medium text-pine-ink">{money((p.price * k) / 24, currency)}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-auto space-y-0.5 pt-5 text-sm text-muted">
+            <div className="mt-auto space-y-0.5 pt-5 text-sm text-pine-muted">
               <p>
                 {spot.provider} · updated {timeAgo(spot.updatedAt, now)} · market {q.marketStatus === "open" ? "open" : "closed"}
               </p>
@@ -83,13 +83,13 @@ export default function PriceHero({
                   1 USD = {fx.rate.toFixed(3)} BHD{fx.source === "peg" ? " (CBB peg)" : ""}
                 </p>
               )}
-              {spot.notice && spot.status !== "demo" && <p className="text-[#92400e]">{spot.notice}</p>}
+              {spot.notice && spot.status !== "demo" && <p className="text-gold-fill">{spot.notice}</p>}
             </div>
           </>
         )}
       </div>
 
-      <PriceChart history={history} isDemo={historyDemo} bhdPerUsd={fx?.rate ?? 0.376} currency={currency} unit={unit} />
+      <div className="min-w-0 rounded-2xl bg-surface p-4 text-ink sm:p-5"><PriceChart history={history} isDemo={historyDemo} bhdPerUsd={fx?.rate ?? 0.376} currency={currency} unit={unit} /></div>
     </section>
   );
 }

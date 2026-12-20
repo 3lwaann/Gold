@@ -73,7 +73,7 @@ export default function NewsPanel({
               aria-selected={t === topic}
               onClick={() => setTopic(t)}
               className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-                t === topic ? "border-ink bg-ink text-white" : "border-hairline bg-white text-soft hover:border-[#cbd5e1]"
+                t === topic ? "border-ink bg-ink text-white" : "border-hairline bg-surface text-soft hover:border-hairline"
               }`}
             >
               {t}
@@ -85,7 +85,7 @@ export default function NewsPanel({
       {!news && !error && (
         <div className="mt-4 space-y-3" aria-busy="true">
           {Array.from({ length: compact ? 4 : 8 }).map((_, i) => (
-            <div key={i} className="h-12 animate-pulse rounded bg-[#eef2f7]" />
+            <div key={i} className="h-12 animate-pulse rounded bg-tint" />
           ))}
         </div>
       )}

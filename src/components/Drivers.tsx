@@ -49,7 +49,7 @@ export default function Drivers({ items }: { items: MacroSummaryItem[] }) {
       {!tiles.length ? (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" aria-busy="true">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-[#f1f5f9]" />
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-tint" />
           ))}
         </div>
       ) : (
