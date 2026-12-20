@@ -36,7 +36,7 @@ export default function ResearchNotes({ analysis }: { analysis: ComparisonAnalys
   const demo = a && (a.goldStatus === "demo" || a.compStatus === "demo");
 
   return (
-    <section className="card flex h-full flex-col p-5 sm:p-6" aria-labelledby="notes-title">
+    <section className="tint tint-lilac flex h-full flex-col p-5 sm:p-6" aria-labelledby="notes-title">
       <h2 id="notes-title" className="text-[17px] font-semibold tracking-tight text-ink">
         Research notes
       </h2>

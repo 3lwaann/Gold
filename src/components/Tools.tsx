@@ -9,12 +9,12 @@ const TOLA_G = 11.6638038;
 const NISAB_G = 85;
 
 const input =
-  "num w-full rounded-xl bg-tint px-3.5 py-3 text-[16px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[var(--gold-fill)]";
+  "num w-full rounded-xl bg-white/70 px-3.5 py-3 text-[16px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-[var(--gold-fill)]";
 const lbl = "mb-1.5 block text-sm font-medium text-soft";
 
-function Tool({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+function Tool({ title, text, tone, children }: { title: string; text: string; tone: string; children: React.ReactNode }) {
   return (
-    <section className="card flex flex-col p-6">
+    <section className={`tint ${tone} flex flex-col p-6`}>
       <h3 className="text-[17px] font-semibold tracking-tight text-ink">{title}</h3>
       <p className="mt-1 text-sm text-muted">{text}</p>
       <div className="mt-5 flex flex-1 flex-col gap-4">{children}</div>
@@ -24,7 +24,7 @@ function Tool({ title, text, children }: { title: string; text: string; children
 
 function Out({ label, value, big = false }: { label: string; value: string; big?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-t border-hairline pt-3">
+    <div className="flex items-baseline justify-between gap-3 border-t border-black/10 pt-3">
       <span className="text-[15px] text-soft">{label}</span>
       <span className={`num font-semibold text-ink ${big ? "display text-3xl" : "text-lg"}`}>{value}</span>
     </div>
@@ -48,7 +48,7 @@ function Estimator({ perGram24, currency }: { perGram24: number | null; currency
   const buy = metal === null ? null : metal * (1 + n(making) / 100) * (1 + n(vat) / 100);
   const sell = metal === null ? null : metal * (1 - n(haircut) / 100);
   return (
-    <Tool title="Buy or sell estimate" text="What a piece should cost today, and what a shop may pay you for it.">
+    <Tool tone="tint-sand" title="Buy or sell estimate" text="What a piece should cost today, and what a shop may pay you for it.">
       <div className="grid grid-cols-2 gap-3">
         <label>
           <span className={lbl}>Weight (grams)</span>
@@ -92,13 +92,13 @@ function Zakat({ perGram24, fineGrams, currency }: { perGram24: number | null; f
   const g = n(grams);
   const due = g >= NISAB_G;
   return (
-    <Tool title="Zakat on gold" text={`Zakat is 2.5% of your gold once it reaches ${NISAB_G} g of pure (24K) gold.`}>
+    <Tool tone="tint-sage" title="Zakat on gold" text={`Zakat is 2.5% of your gold once it reaches ${NISAB_G} g of pure (24K) gold.`}>
       <label>
         <span className={lbl}>Pure 24K gold you own (grams)</span>
         <input inputMode="decimal" placeholder="0" value={grams} onChange={(e) => setGrams(e.target.value.replace(/[^0-9.]/g, ""))} className={input} />
       </label>
       {fineGrams > 0 && (
-        <button type="button" onClick={() => setGrams(fineGrams.toFixed(2))} className="btn-ghost self-start px-3.5 py-2 text-sm">
+        <button type="button" onClick={() => setGrams(fineGrams.toFixed(2))} className="btn-ghost bg-white/70 self-start px-3.5 py-2 text-sm">
           Use my gold ({num(fineGrams, 2)} g)
         </button>
       )}
@@ -118,7 +118,7 @@ function Converter() {
   const f = { g: 1, oz: GRAMS_PER_TROY_OUNCE, tola: TOLA_G, kg: 1000 }[from];
   const g = n(v) * f;
   return (
-    <Tool title="Weight converter" text="Grams, troy ounces, tola and kilograms.">
+    <Tool tone="tint-lilac" title="Weight converter" text="Grams, troy ounces, tola and kilograms.">
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <input inputMode="decimal" aria-label="Amount" value={v} onChange={(e) => setV(e.target.value.replace(/[^0-9.]/g, ""))} className={input} />
         <select aria-label="Unit" value={from} onChange={(e) => setFrom(e.target.value as typeof from)} className={input}>
@@ -145,7 +145,7 @@ function Alert({ perGram24, perUnitPrice, unitName, currency }: { perGram24: num
   const hit = t > 0 && perUnitPrice !== null && (dir === "above" ? perUnitPrice >= t : perUnitPrice <= t);
   void perGram24;
   return (
-    <Tool title="Price target" text="Pick a price. This page tells you when gold reaches it. It checks while the page is open.">
+    <Tool tone="tint-sky" title="Price target" text="Pick a price. This page tells you when gold reaches it. It checks while the page is open.">
       <div className="grid grid-cols-[auto_1fr] gap-3">
         <select aria-label="Direction" value={dir} onChange={(e) => setDir(e.target.value as "above" | "below")} className={input}>
           <option value="above">At or above</option>
@@ -155,7 +155,7 @@ function Alert({ perGram24, perUnitPrice, unitName, currency }: { perGram24: num
       </div>
       <div className="mt-auto space-y-3">
         <Out label={`Gold now (per ${unitName}, 24K)`} value={money(perUnitPrice, currency)} />
-        <div className={`rounded-xl px-4 py-3 text-[15px] font-medium ${hit ? "bg-gold-fill text-on-gold" : "bg-tint text-soft"}`} role="status">
+        <div className={`rounded-xl px-4 py-3 text-[15px] font-medium ${hit ? "bg-gold-fill text-on-gold" : "bg-white/70 text-soft"}`} role="status">
           {t === 0 ? "No target set." : perUnitPrice === null ? "Waiting for a price." : hit ? "Target reached." : `${money(Math.abs(t - perUnitPrice), currency)} ${dir === "above" ? "to go up" : "to go down"}.`}
         </div>
       </div>

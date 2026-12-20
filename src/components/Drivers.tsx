@@ -34,7 +34,7 @@ export default function Drivers({ items }: { items: MacroSummaryItem[] }) {
   const tiles = ORDER.map((id) => items.find((i) => i.id === id)).filter((x): x is MacroSummaryItem => Boolean(x));
 
   return (
-    <section className="card p-6" aria-labelledby="drivers-title">
+    <section aria-labelledby="drivers-title">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 id="drivers-title" className={CARD_TITLE}>
@@ -53,19 +53,19 @@ export default function Drivers({ items }: { items: MacroSummaryItem[] }) {
           ))}
         </div>
       ) : (
-        <div className="mt-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
-          {tiles.map((i) => {
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {tiles.map((i, idx) => {
             const c = i.change ?? 0;
             const value = i.latest ? (i.kind === "rate" ? `${num(i.latest.value)}%` : num(i.latest.value, 2)) : "n/a";
             return (
-              <div key={i.id} className="min-w-0 border-t border-hairline pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 lg:first:border-l-0 lg:first:pl-0">
+              <div key={i.id} className={`tint ${["tint-sage", "tint-sky", "tint-sand", "tint-blush", "tint-lilac"][idx % 5]} min-w-0 p-5`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate text-[15px] font-medium text-ink" title={`${i.label} (${i.seriesId}, ${i.provider})`}>
                     {NAME[i.id as MacroSeriesId] ?? i.shortLabel}
                   </h3>
                   {(i.status === "demo" || i.status === "stale") && <StatusBadge status={i.status} title={i.notice ?? i.provider} />}
                 </div>
-                <p className="mt-1 text-[26px] leading-tight font-semibold tracking-tight text-ink">{value}</p>
+                <p className="display num mt-1 text-[30px] leading-tight text-ink">{value}</p>
                 <p className="num text-sm text-soft">
                   <span aria-hidden="true">{c > 0 ? "▲ " : c < 0 ? "▼ " : ""}</span>
                   {changeLine(i)}

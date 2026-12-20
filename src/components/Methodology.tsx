@@ -46,7 +46,7 @@ export default function Methodology({ status }: { status: StatusReport | null })
   );
 
   return (
-    <section className="card" aria-labelledby="method-title">
+    <section className="tint tint-sky" aria-labelledby="method-title">
       <div className="px-6 pt-6">
         <h2 id="method-title" className="text-[17px] font-semibold tracking-tight text-ink">
           How the numbers are made

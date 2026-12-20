@@ -27,7 +27,7 @@ export default function Performance({
   const conv = (usdOz: number) => usdOz * (currency === "BHD" ? bhdPerUsd : 1) * (unit === "gram" ? 1 / GRAMS_PER_TROY_OUNCE : 1);
 
   return (
-    <section className="card flex h-full flex-col p-6" aria-labelledby="perf-title">
+    <section className="tint tint-sage flex h-full flex-col p-6" aria-labelledby="perf-title">
       <div className="flex items-center justify-between gap-2">
         <h2 id="perf-title" className={CARD_TITLE}>
           How gold has done

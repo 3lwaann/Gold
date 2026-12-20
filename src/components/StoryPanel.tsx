@@ -3,7 +3,7 @@ import { CARD_TITLE } from "@/lib/ui";
 
 export default function StoryPanel({ story, generatedAt }: { story: Story | null; generatedAt: string | null }) {
   return (
-    <section className="card flex h-full flex-col p-6" aria-labelledby="story-title">
+    <section className="tint tint-sky flex h-full flex-col p-6" aria-labelledby="story-title">
       <h2 id="story-title" className={CARD_TITLE}>
         Today in brief
       </h2>

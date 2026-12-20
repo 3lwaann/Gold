@@ -3,6 +3,11 @@
 /* Colour plan 60 / 30 / 10: mist (page, cards), pine (hero, text, tab bar), gold (one action, the lit figure). */
 :root {
   color-scheme: light;
+  --t-sage: #dce9df;
+  --t-sand: #f3e5c4;
+  --t-sky: #d9e6f3;
+  --t-blush: #f4dcd6;
+  --t-lilac: #e5e0f3;
   --canvas: #eef1ed;
   --surface: #f9faf8;
   --ink: #0f1f19;
@@ -188,3 +193,15 @@ details > summary::-webkit-details-marker {
 .on-pine [class*="text-"] {
   color: var(--pine-muted);
 }
+
+.tint {
+  border-radius: 1.5rem;
+  background: var(--tint-bg);
+  color: var(--ink);
+}
+.tint-sage { --tint-bg: var(--t-sage); }
+.tint-sand { --tint-bg: var(--t-sand); }
+.tint-sky { --tint-bg: var(--t-sky); }
+.tint-blush { --tint-bg: var(--t-blush); }
+.tint-lilac { --tint-bg: var(--t-lilac); }
+.tint .text-muted { color: color-mix(in srgb, var(--ink) 62%, transparent); }

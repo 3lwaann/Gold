@@ -8,6 +8,8 @@ import StatusBadge from "./StatusBadge";
 
 type NewsEnvelope = Envelope<NewsItem, { topics: string[]; failedFeeds: string[] }>;
 
+const TONES = ["tint-sand", "tint-sage", "tint-sky", "tint-blush", "tint-lilac"];
+
 function Headline({ n }: { n: NewsItem }) {
   return (
     <li className="border-t border-hairline py-3">
@@ -73,7 +75,7 @@ export default function NewsPanel({
               aria-selected={t === topic}
               onClick={() => setTopic(t)}
               className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-                t === topic ? "border-pine bg-pine text-pine-ink" : "border-transparent bg-tint text-soft hover:bg-surface"
+                t === topic ? "border-pine bg-pine text-pine-ink" : "border-transparent bg-white/70 text-soft hover:bg-white"
               }`}
             >
               {t}
@@ -126,9 +128,9 @@ export default function NewsPanel({
                   href={n.link}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="flex h-full flex-col rounded-2xl bg-tint p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--tint)_70%,var(--gold-fill)_30%)]"
+                  className={`tint ${TONES[Math.max(0, topics.indexOf(n.topic) - 1) % 5]} flex h-full flex-col rounded-2xl p-4 transition-transform hover:-translate-y-0.5`}
                 >
-                  {n.topic && <span className="mb-2 w-fit rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-soft">{n.topic}</span>}
+                  {n.topic && <span className="mb-2 w-fit rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium text-soft">{n.topic}</span>}
                   <span className="text-[15px] leading-snug font-medium text-ink">{n.title}</span>
                   <span className="mt-auto pt-3 text-sm text-muted">
                     {n.source}

@@ -22,7 +22,7 @@ export default function MyGoldSummary({
   const tone = !hasPnl || Math.abs(s.pnl) < 1e-9 ? "text-ink" : s.pnl > 0 ? "text-up" : "text-down";
 
   return (
-    <section className="card flex h-full flex-col p-6" aria-labelledby="mygold-sum-title">
+    <section className="tint tint-sand flex h-full flex-col p-6" aria-labelledby="mygold-sum-title">
       <div className="flex items-center justify-between gap-3">
         <h2 id="mygold-sum-title" className={CARD_TITLE}>
           My gold
