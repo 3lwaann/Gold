@@ -49,7 +49,7 @@ Every panel shows a status badge: Live, Delayed, Stale or Demo Mode. Without API
 
 ## Design system (Dec 2026 redesign)
 
-- 60/30/10 palette: mist `#eef1ed` (page, cards), pine `#16392e` (price hero, active tab, text), gold `#d8a440` (one action, lit figures). Light and dark tokens live in `src/app/globals.css`; the theme is set before paint by a script in `layout.tsx` and saved in `gro.theme`. Chart colours: gold `#b07a12` and blue `#2f64c9` (light), `#c08e2c` and `#6b93e6` (dark), checked with the dataviz validator.
+- 60/30/10 palette: mist `#eef1ed` (page, cards), pine `#16392e` (price hero, active tab, text), gold `#d8a440` (one action, lit figures). Light only (dark mode was removed on purpose). Tokens live in `src/app/globals.css`. Chart colours: gold `#b07a12` and blue `#2f64c9`, checked with the dataviz validator.
 - System font stack (SF Pro on Apple devices). No web fonts, so no extra network use.
 - Tabs: Today, My gold, Markets, Tools, News (About lives in the settings menu). Phones get a floating glass tab bar.
 - Tools tab (`src/components/Tools.tsx`): buy/sell estimate, zakat (85 g nisab, 2.5%), price target (checked while the page is open), weight converter. Tool figures never use sample prices.

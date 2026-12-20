@@ -33,33 +33,6 @@
   --glass: rgba(249, 250, 248, 0.8);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: #0b1310;
-  --surface: #131d19;
-  --ink: #eaefeb;
-  --muted: #98a69f;
-  --soft: #c4d0c9;
-  --hairline: rgba(234, 239, 235, 0.11);
-  --grid: rgba(234, 239, 235, 0.08);
-  --tint: #1d2a25;
-  --primary: #e2b04e;
-  --primary-hover: #edc271;
-  --on-primary: #10251d;
-  --pine: #16392e;
-  --gold: #e8bc62;
-  --series-gold: #c08e2c;
-  --series-compare: #6b93e6;
-  --up: #4cc38a;
-  --down: #ff8a78;
-  --warn: #e8bc62;
-  --demo: #c4b8f5;
-  --demo-bg: #1d1a2c;
-  --demo-line: #3a3360;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --glass: rgba(19, 29, 25, 0.8);
-}
-
 @theme inline {
   --color-surface: var(--surface);
   --color-canvas: var(--canvas);

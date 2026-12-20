@@ -9,21 +9,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef1ed" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1310" },
-  ],
+  themeColor: "#eef1ed",
 };
-
-// Sets the saved or system theme before first paint so there is no flash.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("gro.theme");if(t==='"dark"'||(t!=='"light"'&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" className="h-full">
       <body className="min-h-full">{children}</body>
     </html>
   );

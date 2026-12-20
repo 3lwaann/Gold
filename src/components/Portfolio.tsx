@@ -35,19 +35,6 @@ function heldText(d: number) {
   return `Held ${(d / 365.25).toFixed(1)} years`;
 }
 
-function Stat({ label, value, sub, sub2, tone = "text-ink" }: { label: string; value: string; sub?: string; sub2?: string; tone?: string }) {
-  return (
-    <div className="card min-w-0 p-4 sm:p-5">
-      <p className="text-[15px] text-muted">{label}</p>
-      <p className={`money display mt-1 truncate text-2xl sm:text-[30px] ${tone}`} title={value}>
-        {value}
-      </p>
-      {sub && <p className="num mt-1 text-sm text-muted">{sub}</p>}
-      {sub2 && <p className="num text-sm text-muted">{sub2}</p>}
-    </div>
-  );
-}
-
 function initialVatMode(lot: Lot | null): VatMode {
   if (!lot || lot.vat === null || lot.paid === null) return "none";
   const rate = bahrainVatRate(lot.date);
@@ -326,7 +313,6 @@ export default function Portfolio({
 
   const perUnit = unit === "gram" ? 1 : GRAMS_PER_TROY_OUNCE;
   const ul = unitLabel(unit, true);
-  const digits = currency === "BHD" ? 3 : 2;
   const nowPerUnit = nowUsdOz === null ? null : (nowUsdOz / GRAMS_PER_TROY_OUNCE) * (currency === "BHD" ? bhdPerUsd : 1) * perUnit;
   const breakEven = s.breakEvenPerGram === null ? null : s.breakEvenPerGram * perUnit;
   const breakEvenVat = s.breakEvenAfterVatPerGram === null ? null : s.breakEvenAfterVatPerGram * perUnit;
@@ -376,97 +362,84 @@ export default function Portfolio({
     if (fileRef.current) fileRef.current.value = "";
   };
 
-  const thenNow = (c: LotCalc) =>
-    c.pricePerGramThen === null || c.pricePerGramNow === null
-      ? null
-      : `${num(c.pricePerGramThen * perUnit, digits)} → ${num(c.pricePerGramNow * perUnit, digits)}`;
-
   const premium = (c: LotCalc) =>
     c.premiumPct === null ? null : `${num(Math.abs(c.premiumPct), 0)}% ${c.premiumPct >= 0 ? "above" : "below"} gold value`;
 
-  const rowActions = (c: LotCalc, compact = false) => (
-    <div className={`flex ${compact ? "gap-3" : "justify-end gap-1"}`}>
-      <button
-        type="button"
-        onClick={() => startEdit(c.lot)}
-        aria-label={`Edit the purchase from ${shortDate(c.lot.date)}`}
-        className={compact ? "text-sm font-medium text-primary" : "rounded-md px-2 py-1 text-sm text-primary hover:bg-tint"}
-      >
-        Edit
-      </button>
-      <button
-        type="button"
-        onClick={() => remove(c.lot)}
-        aria-label={`Remove the purchase from ${shortDate(c.lot.date)}`}
-        className={compact ? "text-sm text-muted hover:text-down" : "rounded-md px-2 py-1 text-sm text-muted hover:bg-tint hover:text-down"}
-      >
-        Remove
-      </button>
-    </div>
-  );
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="display text-3xl text-ink sm:text-4xl">My gold</h2>
-          <p className="mt-1 text-[15px] text-soft">What you bought, what it is worth today, and your profit or loss.</p>
-          <p className="text-sm text-muted">Saved only in this browser. Use Export to keep a backup.</p>
+          <p className="mt-1 text-[15px] text-soft">Saved only in this browser.</p>
         </div>
         <div className="flex items-center gap-2">
-          {lots.length > 0 && (
-            <button type="button" onClick={exportFile} className="rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas">
-              Export
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-canvas"
-          >
-            Import
-          </button>
-          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importFile(e.target.files?.[0])} />
           {lots.length > 0 && !showForm && (
-            <button type="button" onClick={() => setFormOpen(true)} className="btn-gold px-4 py-2 text-sm">
-              + Add purchase
+            <button type="button" onClick={() => setFormOpen(true)} className="btn-gold whitespace-nowrap px-4 py-2.5 text-[15px]">
+              Add purchase
             </button>
           )}
+          <details className="relative">
+            <summary aria-label="More" className="grid size-10 place-items-center rounded-full bg-tint text-ink">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.5" />
+                <circle cx="12" cy="12" r="1.5" />
+                <circle cx="19" cy="12" r="1.5" />
+              </svg>
+            </summary>
+            <div className="card absolute right-0 z-20 mt-2 w-48 p-2 shadow-2xl ring-1 ring-[var(--hairline)]">
+              {lots.length > 0 && (
+                <button type="button" onClick={exportFile} className="w-full rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-tint">
+                  Export backup
+                </button>
+              )}
+              <button type="button" onClick={() => fileRef.current?.click()} className="w-full rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-tint">
+                Import backup
+              </button>
+            </div>
+          </details>
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => importFile(e.target.files?.[0])} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        <Stat
-          label="Worth today"
-          value={lots.length ? money(s.valueNow, currency) : "—"}
-          sub={lots.length ? `${num(s.grams, 2)} g, of which ${num(s.fineGrams, 2)} g is pure gold` : undefined}
-        />
-        <Stat
-          label="You paid"
-          value={lots.length ? money(s.paid, currency) : "—"}
-          sub={lots.length ? (hasVat ? `Includes ${money(s.vat, currency)} VAT` : `${s.count} purchase${s.count === 1 ? "" : "s"}`) : undefined}
-          sub2={lots.length && s.missingCost ? `${s.missingCost} without a price, not counted` : undefined}
-        />
-        <Stat
-          label={hasVat ? "Profit / loss before VAT" : "Profit / loss"}
-          value={!lots.length ? "—" : hasPnl ? signedMoney(s.pnl, currency) : "n/a"}
-          sub={hasPnl && s.pnlPct !== null ? pct(s.pnlPct, 1) : undefined}
-          sub2={hasPnl && hasVat ? `After VAT: ${signedMoney(s.pnlAfterVat, currency)} (${pct(s.pnlAfterVatPct, 1)})` : undefined}
-          tone={hasPnl ? plColor(s.pnl) : "text-ink"}
-        />
-        <Stat
-          label={`Break-even gold price (24K, per ${ul})`}
-          value={lots.length ? money(breakEven, currency) : "—"}
-          sub={
-            vsBreakEven === null
-              ? undefined
-              : Math.abs(vsBreakEven) < 0.05
-                ? "Gold is at your break-even"
-                : `Gold is ${num(Math.abs(vsBreakEven), 1)}% ${vsBreakEven > 0 ? "above" : "below"} it`
-          }
-          sub2={hasVat && breakEvenVat !== null ? `Counting VAT: ${money(breakEvenVat, currency)}` : undefined}
-        />
-      </div>
+      {lots.length > 0 && (
+        <section className="card-pine rise grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_2fr] lg:items-end" aria-label="Summary">
+          <div>
+            <p className="text-[15px] text-pine-muted">Worth today</p>
+            <p className="money display num mt-1 text-[48px] leading-none text-pine-ink sm:text-[64px]">{money(s.valueNow, currency)}</p>
+            <p className="mt-2 text-sm text-pine-muted">
+              {num(s.grams, 2)} g, {num(s.fineGrams, 2)} g pure gold
+            </p>
+          </div>
+          <dl className="num grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="border-t border-[var(--pine-line)] pt-3">
+              <dt className="text-sm text-pine-muted">{hasVat ? "Profit / loss before VAT" : "Profit / loss"}</dt>
+              <dd className={`money mt-1 text-2xl font-semibold ${!hasPnl || Math.abs(s.pnl) < 1e-9 ? "text-pine-ink" : s.pnl > 0 ? "text-[#6fd3a0]" : "text-[#ff9a8a]"}`}>
+                {hasPnl ? signedMoney(s.pnl, currency) : "n/a"}
+              </dd>
+              <dd className="text-sm text-pine-muted">
+                {hasPnl && s.pnlPct !== null ? pct(s.pnlPct, 1) : ""}
+                {hasPnl && hasVat ? `${s.pnlPct !== null ? ", " : ""}after VAT ${signedMoney(s.pnlAfterVat, currency)}` : ""}
+              </dd>
+            </div>
+            <div className="border-t border-[var(--pine-line)] pt-3">
+              <dt className="text-sm text-pine-muted">You paid</dt>
+              <dd className="money mt-1 text-2xl font-semibold text-pine-ink">{money(s.paid, currency)}</dd>
+              <dd className="text-sm text-pine-muted">
+                {hasVat ? `incl. ${money(s.vat, currency)} VAT` : `${s.count} purchase${s.count === 1 ? "" : "s"}`}
+                {s.missingCost ? `, ${s.missingCost} without a price` : ""}
+              </dd>
+            </div>
+            <div className="border-t border-[var(--pine-line)] pt-3">
+              <dt className="text-sm text-pine-muted">Break-even (24K per {ul})</dt>
+              <dd className="money mt-1 text-2xl font-semibold text-pine-ink">{money(breakEven, currency)}</dd>
+              <dd className="text-sm text-pine-muted">
+                {vsBreakEven === null ? "" : `Gold is ${num(Math.abs(vsBreakEven), 1)}% ${vsBreakEven > 0 ? "above" : "below"} it`}
+                {hasVat && breakEvenVat !== null ? `${vsBreakEven === null ? "" : ", "}with VAT ${money(breakEvenVat, currency)}` : ""}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
       {showForm && (
         <div ref={formRef} className="scroll-mt-32">
@@ -511,126 +484,59 @@ export default function Portfolio({
       )}
 
       {lots.length > 0 && (
-        <section className="card overflow-hidden" aria-labelledby="lots-title">
-          <h3 id="lots-title" className="px-6 pt-5 text-[17px] font-semibold text-ink">
+        <section className="card p-2 sm:p-3" aria-labelledby="lots-title">
+          <h3 id="lots-title" className="px-4 pt-3 pb-2 text-[17px] font-semibold text-ink">
             Your purchases
           </h3>
-
-          {/* Table on wider screens */}
-          <div className="mt-3 hidden overflow-x-auto md:block">
-            <table className="num w-full text-[15px]">
-              <thead>
-                <tr className="border-b border-hairline text-left text-sm text-muted">
-                  <th className="py-2.5 pr-4 pl-6 font-normal">Bought</th>
-                  <th className="py-2.5 pr-4 font-normal">Item</th>
-                  <th className="py-2.5 pr-4 text-right font-normal">Price paid</th>
-                  <th className="py-2.5 pr-4 text-right font-normal">
-                    Gold price then → now
-                    <span className="block text-xs">
-                      {currency} per {ul}, 24K
-                    </span>
-                  </th>
-                  <th className="py-2.5 pr-4 text-right font-normal">Worth today</th>
-                  <th className="py-2.5 pr-4 text-right font-normal">
-                    Profit / loss
-                    {hasVat && <span className="block text-xs">before VAT</span>}
-                  </th>
-                  <th className="py-2.5 pr-6">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {calcs.map((c) => (
-                  <tr key={c.lot.id} className="border-b border-hairline align-top last:border-b-0 hover:bg-tint/40">
-                    <td className="py-3.5 pr-4 pl-6">
-                      <span className="font-medium text-ink">{shortDate(c.lot.date)}</span>
-                      <span className="block text-sm text-muted">{heldText(c.daysHeld)}</span>
-                    </td>
-                    <td className="py-3.5 pr-4">
-                      <span className="font-medium text-ink">
-                        {weightText(c.lot)} of {c.lot.karat}K
-                      </span>
-                      {c.lot.note && <span className="block max-w-[240px] truncate text-sm text-muted">{c.lot.note}</span>}
-                    </td>
-                    <td className="py-3.5 pr-4 text-right">
-                      {c.costSource === "paid" ? (
-                        <>
-                          <span className="font-medium text-ink">{money(c.paid, currency)}</span>
-                          {c.vat > 0 && <span className="block text-sm text-muted">incl. {money(c.vat, currency)} VAT</span>}
-                          {premium(c) && <span className="block text-sm text-muted">{premium(c)}</span>}
-                        </>
-                      ) : c.costSource === "market" ? (
-                        <>
-                          <span className="font-medium text-ink">≈ {money(c.cost, currency)}</span>
-                          <span className="block text-sm text-muted">market price that day</span>
-                        </>
-                      ) : (
-                        <span className="text-muted">Not entered</span>
-                      )}
-                    </td>
-                    <td className="py-3.5 pr-4 text-right">
-                      {thenNow(c) ? (
-                        <>
-                          <span className="text-ink">{thenNow(c)}</span>
-                          <span className={`block text-sm ${plColor(c.goldChangePct)}`}>{pct(c.goldChangePct, 1)}</span>
-                        </>
-                      ) : (
-                        <span className="text-muted" title="No gold price history for this date">
-                          n/a
-                        </span>
-                      )}
-                    </td>
-                    <td className="money py-3.5 pr-4 text-right font-medium text-ink">{money(c.valueNow, currency)}</td>
-                    <td className={`py-3.5 pr-4 text-right font-semibold ${plColor(c.pnl)}`}>
-                      {c.pnl === null ? <span className="font-normal text-muted">n/a</span> : signedMoney(c.pnl, currency)}
-                      {c.pnlPct !== null && <span className="block text-sm font-normal">{pct(c.pnlPct, 1)}</span>}
-                      {c.vat > 0 && c.pnlAfterVat !== null && (
-                        <span className="block text-sm font-normal text-muted">After VAT {signedMoney(c.pnlAfterVat, currency)}</span>
-                      )}
-                    </td>
-                    <td className="py-3 pr-6">{rowActions(c)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Cards on phones */}
-          <ul className="num mt-3 md:hidden">
+          <ul className="num">
             {calcs.map((c) => (
-              <li key={c.lot.id} className="border-t border-hairline px-6 py-4">
-                <div className="min-w-0">
+              <li key={c.lot.id} className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl px-4 py-4 hover:bg-tint/50 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr_auto] md:items-center">
+                <div className="col-span-2 min-w-0 md:col-span-1">
                   <p className="font-medium text-ink">
-                    {weightText(c.lot)} of {c.lot.karat}K{c.lot.note ? ` · ${c.lot.note}` : ""}
+                    {weightText(c.lot)} of {c.lot.karat}K{c.lot.note ? `, ${c.lot.note}` : ""}
                   </p>
                   <p className="text-sm text-muted">
-                    {shortDate(c.lot.date)} · {heldText(c.daysHeld)}
+                    {shortDate(c.lot.date)}, {heldText(c.daysHeld).toLowerCase()}
                   </p>
                 </div>
-                <dl className="mt-3 space-y-1.5 text-[15px]">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-soft">Price paid</dt>
-                    <dd className="text-right font-medium text-ink">
-                      {c.paid === null ? "Not entered" : `${c.costSource === "market" ? "≈ " : ""}${money(c.paid, currency)}`}
-                      {c.vat > 0 && <span className="block text-sm font-normal text-muted">incl. {money(c.vat, currency)} VAT</span>}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-soft">Worth today</dt>
-                    <dd className="font-medium text-ink">{money(c.valueNow, currency)}</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-soft">Profit / loss{c.vat > 0 ? " before VAT" : ""}</dt>
-                    <dd className={`text-right font-semibold ${plColor(c.pnl)}`}>
-                      {c.pnl === null ? "n/a" : `${signedMoney(c.pnl, currency)} (${pct(c.pnlPct, 1)})`}
-                      {c.vat > 0 && c.pnlAfterVat !== null && (
-                        <span className="block text-sm font-normal text-muted">After VAT {signedMoney(c.pnlAfterVat, currency)}</span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-3">{rowActions(c, true)}</div>
+                <div>
+                  <p className="text-sm text-muted">Paid</p>
+                  <p className="money font-medium text-ink">
+                    {c.paid === null ? "Not entered" : `${c.costSource === "market" ? "≈ " : ""}${money(c.paid, currency)}`}
+                  </p>
+                  {c.vat > 0 && <p className="text-sm text-muted">incl. {money(c.vat, currency)} VAT</p>}
+                  {c.costSource === "paid" && premium(c) && <p className="text-sm text-muted">{premium(c)}</p>}
+                </div>
+                <div>
+                  <p className="text-sm text-muted">Worth today</p>
+                  <p className="money font-medium text-ink">{money(c.valueNow, currency)}</p>
+                  {c.goldChangePct !== null && <p className={`text-sm ${plColor(c.goldChangePct)}`}>gold {pct(c.goldChangePct, 1)}</p>}
+                </div>
+                <div>
+                  <p className="text-sm text-muted">Profit / loss{c.vat > 0 ? " before VAT" : ""}</p>
+                  <p className={`money font-semibold ${plColor(c.pnl)}`}>
+                    {c.pnl === null ? <span className="font-normal text-muted">n/a</span> : `${signedMoney(c.pnl, currency)} (${pct(c.pnlPct, 1)})`}
+                  </p>
+                  {c.vat > 0 && c.pnlAfterVat !== null && <p className="text-sm text-muted">after VAT {signedMoney(c.pnlAfterVat, currency)}</p>}
+                </div>
+                <div className="col-span-2 flex gap-1 md:col-span-1 md:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(c.lot)}
+                    aria-label={`Edit the purchase from ${shortDate(c.lot.date)}`}
+                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink hover:bg-tint"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(c.lot)}
+                    aria-label={`Remove the purchase from ${shortDate(c.lot.date)}`}
+                    className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-tint hover:text-down"
+                  >
+                    Remove
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -640,18 +546,15 @@ export default function Portfolio({
       {lots.length > 0 && <Breakdown s={s} currency={currency} />}
 
       <div className="space-y-1 text-sm text-muted">
-        {spotDemo && <p className="text-demo">The gold price is in Demo Mode, so today&apos;s values are not shown.</p>}
+        {spotDemo && <p className="text-demo">The gold price is sample data, so today&apos;s values are not shown.</p>}
         {lots.length > 0 && s.missingCost > 0 && (
           <p className="text-warn">
             {s.missingCost === 1 ? "One purchase has" : `${s.missingCost} purchases have`} no price paid
-            {historyDemo ? ", and real gold history is not available," : " and no market price for that date,"} so{" "}
-            {s.missingCost === 1 ? "it is" : "they are"} left out of profit and loss. Add the price you paid to include{" "}
-            {s.missingCost === 1 ? "it" : "them"}.
+            {historyDemo ? " and real gold history is not available" : " and no market price for that date"}, so left out of profit and loss.
           </p>
         )}
-        {hasVat && <p>Profit and loss are shown before VAT, because VAT is a tax and not part of what the gold is worth. The figure after VAT is shown beside it.</p>}
-        {anyMarketCost && <p>≈ means you did not enter a price, so the gold market value on that day is used.</p>}
-        <p>Values count the gold content only (karat ÷ 24). Shops add making charges, so selling back usually pays less.</p>
+        {anyMarketCost && <p>≈ means no price was entered, so the gold market value that day is used.</p>}
+        <p>Values count the gold only (karat ÷ 24). Profit and loss are before VAT. Shops add making charges, so selling back usually pays less.</p>
       </div>
     </div>
   );

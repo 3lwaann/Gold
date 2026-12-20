@@ -1,6 +1,6 @@
 # Gold Research Observatory
 
-A live dashboard for gold investors, students and researchers. It has tabs for **Today**, **My gold**, **Markets**, **Tools**, **News** and **About the data** (in the menu). It has light and dark mode and a "hide my amounts" switch. Together they show:
+A live dashboard for gold investors, students and researchers. It has tabs for **Today**, **My gold**, **Markets**, **Tools**, **News** and **About the data** (in the menu). It is light only and has a "hide my amounts" switch. Together they show:
 
 - **Today's date and time**, and the **gold price** in USD or BHD, per troy ounce or per gram, with the daily change and prices for 24K, 22K, 21K and 18K.
 - **My gold**: add each purchase (date, weight, karat, price paid, VAT in that price). See what gold cost that day, what it is worth now, your profit or loss per item and in total (before and after VAT), your break-even price, and where your money went (gold, making charges, VAT). Edit or remove purchases. Saved only in your browser, with export and import of a JSON backup.

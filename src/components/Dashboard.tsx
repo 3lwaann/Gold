@@ -58,7 +58,6 @@ export default function Dashboard() {
   const tab = useTab();
   const [currency, setCurrency] = useLocalStorage<Currency>("gro.currency", "USD");
   const [unit, setUnit] = useLocalStorage<Unit>("gro.unit", "troy_ounce");
-  const [theme, setTheme] = useLocalStorage<"light" | "dark">("gro.theme", "light");
   const [hidden, setHidden] = useLocalStorage<boolean>("gro.private", false);
   const [today] = useState(() => isoDay(new Date()));
 
@@ -78,11 +77,6 @@ export default function Dashboard() {
   );
   const dailyObs = daily.data?.observations ?? null;
   const historyDemo = daily.data?.status === "demo";
-
-  const setDark = (d: boolean) => {
-    setTheme(d ? "dark" : "light");
-    document.documentElement.dataset.theme = d ? "dark" : "light";
-  };
 
   const comparison = useComparison(currency, unit);
 
@@ -150,9 +144,7 @@ export default function Dashboard() {
         unit={unit}
         onCurrency={setCurrency}
         onUnit={setUnit}
-        dark={theme === "dark"}
         hidden={hidden}
-        onDark={setDark}
         onHidden={setHidden}
       />
       <main className={`${WRAP} py-6 sm:py-8 ${hidden ? "private" : ""}`}>

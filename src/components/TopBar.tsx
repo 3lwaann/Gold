@@ -53,11 +53,9 @@ export default function TopBar({
   statusTitle,
   currency,
   unit,
-  dark,
   hidden,
   onCurrency,
   onUnit,
-  onDark,
   onHidden,
 }: {
   tab: TabId;
@@ -65,11 +63,9 @@ export default function TopBar({
   statusTitle: string;
   currency: Currency;
   unit: Unit;
-  dark: boolean;
   hidden: boolean;
   onCurrency: (c: Currency) => void;
   onUnit: (u: Unit) => void;
-  onDark: (d: boolean) => void;
   onHidden: (h: boolean) => void;
 }) {
   const now = new Date(useNow(15_000));
@@ -109,7 +105,7 @@ export default function TopBar({
           </nav>
 
           <div className="ml-auto flex flex-wrap items-center gap-2.5">
-            {status && <StatusBadge status={status} title={statusTitle} size="md" />}
+            {status && <span className="hidden sm:block"><StatusBadge status={status} title={statusTitle} size="md" /></span>}
             <Segmented<Currency>
               label="Currency"
               value={currency}
@@ -137,9 +133,6 @@ export default function TopBar({
                 </svg>
               </summary>
               <div className="card absolute right-0 z-40 mt-2 w-64 space-y-1 p-2 shadow-2xl ring-1 ring-[var(--hairline)]">
-                <button type="button" role="switch" aria-checked={dark} onClick={() => onDark(!dark)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-tint">
-                  Dark mode <span className="text-sm text-muted">{dark ? "On" : "Off"}</span>
-                </button>
                 <button type="button" role="switch" aria-checked={hidden} onClick={() => onHidden(!hidden)} className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[15px] hover:bg-tint">
                   Hide my amounts <span className="text-sm text-muted">{hidden ? "On" : "Off"}</span>
                 </button>

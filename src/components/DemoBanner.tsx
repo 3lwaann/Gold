@@ -28,7 +28,7 @@ export default function DemoBanner({
       ...(demoFeeds.some((f) => !f.startsWith("Gold")) ? ["U.S. indicators"] : []),
     ];
     return (
-      <p role="status" className="rounded-xl border border-[var(--demo-line)] bg-[var(--demo-bg)] px-4 py-2.5 text-[15px] text-demo">
+      <p role="status" className="rounded-2xl bg-[var(--demo-bg)] px-4 py-2.5 text-[15px] text-demo">
         Sample data, not market prices, is shown for: {parts.join(", ")}.{" "}
         <a href="#about" className="font-medium underline underline-offset-2">
           How to fix
@@ -47,7 +47,7 @@ export default function DemoBanner({
   }
 
   return (
-    <div role="status" className="rounded-xl border border-[var(--demo-line)] bg-[var(--demo-bg)] px-5 py-4 text-[15px] text-demo">
+    <div role="status" className="rounded-2xl bg-[var(--demo-bg)] px-5 py-4 text-[15px] text-demo">
       <p>
         <span className="font-semibold">Sample data is shown for: {demoFeeds.join(", ")}.</span>{" "}
         <span className="text-demo">These are not market prices.</span>
