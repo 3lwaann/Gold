@@ -18,21 +18,21 @@ function Tile({ item }: { item: MacroSummaryItem }) {
   const c = item.change ?? 0;
   const value = item.latest ? (item.kind === "rate" ? `${num(item.latest.value)}%` : num(item.latest.value, 2)) : "n/a";
   return (
-    <div className="card flex min-w-0 flex-col p-5" title={`${item.label}. Source: ${item.provider} (${item.seriesId})`}>
+    <div className="flex min-w-0 flex-col rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10" title={`${item.label}. Source: ${item.provider} (${item.seriesId})`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="truncate text-sm font-medium text-soft">{item.shortLabel}</h3>
-        <StatusBadge status={item.status} title={item.notice ?? `${item.provider} · ${item.seriesId}`} />
+        <h3 className="truncate text-sm font-medium text-pine-muted">{item.shortLabel}</h3>
+        <span className="on-pine"><StatusBadge status={item.status} title={item.notice ?? `${item.provider} · ${item.seriesId}`} /></span>
       </div>
-      <p className="num mt-1 text-2xl font-semibold tracking-tight text-ink">{value}</p>
-      <p className="num text-sm whitespace-nowrap text-muted">
-        <span className="text-ink">
+      <p className="display num mt-1 text-3xl text-pine-ink">{value}</p>
+      <p className="num text-sm whitespace-nowrap text-pine-muted">
+        <span className="text-pine-ink">
           <span aria-hidden="true">{c > 0 ? "▲ " : c < 0 ? "▼ " : ""}</span>
           {changeText(item)}
         </span>
         {item.latest ? ` · ${shortDate(item.latest.date)}` : ""}
       </p>
       <div className="mt-auto pt-3">
-        <Sparkline data={item.spark} color="var(--series-compare)" width={160} height={28} fluid />
+        <Sparkline data={item.spark} color="#d8a440" width={160} height={28} fluid />
       </div>
     </div>
   );
@@ -40,14 +40,14 @@ function Tile({ item }: { item: MacroSummaryItem }) {
 
 function FxTile({ fx }: { fx: FxInfo | null }) {
   return (
-    <div className="card flex min-w-0 flex-col p-5" title={fx?.notice ?? fx?.provider}>
+    <div className="flex min-w-0 flex-col rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10" title={fx?.notice ?? fx?.provider}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-soft">USD / BHD</h3>
-        {fx && (fx.source === "peg" ? <PegBadge short title={`CBB Peg (0.376 BHD/USD). ${fx.notice ?? ""}`} /> : <StatusBadge status={fx.status} title={`${fx.provider} · ${fx.asOf}`} />)}
+        <h3 className="text-sm font-medium text-pine-muted">USD / BHD</h3>
+        {fx && <span className="on-pine">{fx.source === "peg" ? <PegBadge short title={`CBB Peg (0.376 BHD/USD). ${fx.notice ?? ""}`} /> : <StatusBadge status={fx.status} title={`${fx.provider} · ${fx.asOf}`} />}</span>}
       </div>
-      <p className="num mt-1 text-2xl font-semibold tracking-tight text-ink">{fx ? fx.rate.toFixed(4) : "n/a"}</p>
-      <p className="text-sm text-muted">BHD per 1 USD{fx?.source === "live" ? ` · ${shortDate(fx.asOf)}` : ""}</p>
-      <p className="mt-auto pt-3 text-sm leading-snug text-muted">Pegged at 0.376 by the Central Bank of Bahrain.</p>
+      <p className="display num mt-1 text-3xl text-pine-ink">{fx ? fx.rate.toFixed(4) : "n/a"}</p>
+      <p className="text-sm text-pine-muted">BHD per 1 USD{fx?.source === "live" ? ` · ${shortDate(fx.asOf)}` : ""}</p>
+      <p className="mt-auto pt-3 text-sm leading-snug text-pine-muted">Pegged at 0.376 by the Central Bank of Bahrain.</p>
     </div>
   );
 }
@@ -71,13 +71,13 @@ export default function MacroStrip({
   );
 
   return (
-    <section aria-labelledby="macro-title">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="macro-title" className="card-pine rise p-5 sm:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="macro-title" className="text-[17px] font-semibold tracking-tight text-ink">
+          <h2 id="macro-title" className="display text-2xl text-pine-ink">
             Indicators
           </h2>
-          <p className="text-sm text-muted">Latest U.S. figures with a 3-month trend. 1 bps = 0.01 percentage points.</p>
+          <p className="text-sm text-pine-muted">Latest U.S. figures with a 3-month trend. 1 bps = 0.01 percentage points.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented<"DFF" | "FEDFUNDS">
@@ -90,7 +90,7 @@ export default function MacroStrip({
               { value: "FEDFUNDS", label: "Monthly", title: "FEDFUNDS" },
             ]}
           />
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-soft">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-pine-muted">
             <input
               type="checkbox"
               checked={showReal}
@@ -104,11 +104,11 @@ export default function MacroStrip({
       {!summary && !error && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="card h-36 animate-pulse" />
+            <div key={i} className="h-36 animate-pulse rounded-2xl bg-white/10" />
           ))}
         </div>
       )}
-      {error && !summary && <p className="text-sm text-down">Could not load macro data: {error}</p>}
+      {error && !summary && <p className="text-sm text-[#ff9a8a]">Could not load macro data: {error}</p>}
       {summary && (
         <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${tiles.length >= 5 ? "xl:grid-cols-6" : "xl:grid-cols-5"}`}>
           {tiles.map((t) => (

@@ -46,11 +46,11 @@ export default function NewsPanel({
   const items = compact ? all.slice(0, 8) : all.filter((n) => topic === "All" || n.topic === topic);
 
   return (
-    <section className="card flex h-full flex-col p-6" aria-labelledby={compact ? "news-sum-title" : "news-title"}>
+    <section className={compact ? "card flex h-full flex-col p-6" : "flex h-full flex-col"} aria-labelledby={compact ? "news-sum-title" : "news-title"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 id={compact ? "news-sum-title" : "news-title"} className={CARD_TITLE}>
-            {compact ? "Latest news" : "News"}
+          <h2 id={compact ? "news-sum-title" : "news-title"} className={compact ? CARD_TITLE : "display text-3xl text-ink sm:text-4xl"}>
+            {compact ? "Latest news" : "Gold news"}
           </h2>
           {news && news.status !== "delayed" && news.status !== "live" && <StatusBadge status={news.status} title={news.notice ?? news.provider} />}
         </div>
@@ -73,7 +73,7 @@ export default function NewsPanel({
               aria-selected={t === topic}
               onClick={() => setTopic(t)}
               className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-                t === topic ? "border-ink bg-ink text-white" : "border-hairline bg-surface text-soft hover:border-hairline"
+                t === topic ? "border-pine bg-pine text-pine-ink" : "border-transparent bg-tint text-soft hover:bg-surface"
               }`}
             >
               {t}
@@ -93,12 +93,52 @@ export default function NewsPanel({
       {news?.notice && items.length === 0 && <p className="mt-4 text-[15px] text-soft">{news.notice}</p>}
       {news && items.length === 0 && !news.notice && <p className="mt-4 text-[15px] text-muted">No headlines for this topic right now.</p>}
 
-      {items.length > 0 && (
-        <ul className={`mt-3 grid gap-x-8 ${compact ? "md:grid-cols-2" : "md:grid-cols-2 2xl:grid-cols-3"}`}>
+      {items.length > 0 && compact && (
+        <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
           {items.map((n) => (
             <Headline key={n.link} n={n} />
           ))}
         </ul>
+      )}
+
+      {items.length > 0 && !compact && (
+        <div className="mt-5 space-y-4">
+          <a
+            href={items[0].link}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="card-pine group block p-6 transition-transform hover:-translate-y-0.5 sm:p-8"
+          >
+            <p className="text-sm font-medium text-gold-fill">
+              {items[0].topic ? `${items[0].topic}, ` : ""}
+              top story
+            </p>
+            <p className="display mt-3 max-w-4xl text-2xl leading-tight text-pine-ink sm:text-4xl">{items[0].title}</p>
+            <p className="mt-4 text-sm text-pine-muted">
+              {items[0].source}
+              {items[0].publishedAt ? `, ${timeAgo(items[0].publishedAt)}` : ""}
+            </p>
+          </a>
+          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            {items.slice(1).map((n) => (
+              <li key={n.link}>
+                <a
+                  href={n.link}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="flex h-full flex-col rounded-2xl bg-tint p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--tint)_70%,var(--gold-fill)_30%)]"
+                >
+                  {n.topic && <span className="mb-2 w-fit rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-soft">{n.topic}</span>}
+                  <span className="text-[15px] leading-snug font-medium text-ink">{n.title}</span>
+                  <span className="mt-auto pt-3 text-sm text-muted">
+                    {n.source}
+                    {n.publishedAt ? `, ${timeAgo(n.publishedAt)}` : ""}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {!compact && (

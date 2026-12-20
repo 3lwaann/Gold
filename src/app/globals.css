@@ -84,9 +84,15 @@
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
 }
 
-html,
-body {
+html {
   background: var(--canvas);
+}
+body {
+  background:
+    radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--gold-fill) 14%, transparent), transparent 70%),
+    radial-gradient(800px 500px at -10% 0, color-mix(in srgb, var(--pine) 12%, transparent), transparent 70%),
+    var(--canvas);
+  background-attachment: fixed;
 }
 
 body {
@@ -115,7 +121,7 @@ body {
 }
 
 .card {
-  background: var(--surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--tint) 55%, var(--surface)));
   border: 0;
   border-radius: 1.5rem;
   box-shadow: var(--shadow);
@@ -204,4 +210,8 @@ details > summary::-webkit-details-marker {
     transition: none !important;
     animation: none !important;
   }
+}
+
+.on-pine [class*="text-"] {
+  color: var(--pine-muted);
 }
